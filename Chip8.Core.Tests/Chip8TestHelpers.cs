@@ -4,12 +4,34 @@ internal static class Chip8TestHelpers
 {
     public static byte[] RomBytes(params byte[] bytes) => bytes;
 
+    public static byte[] Op(ushort opcode) =>
+    [
+        (byte)(opcode >> 8),
+        (byte)(opcode & 0x00FF)
+    ];
+
+    public static byte[] Program(params ushort[] opcodes) =>
+        opcodes.SelectMany(Op).ToArray();
+
+    public static ushort ClearScreen() => 0x00E0;
+    public static ushort Return() => 0x00EE;
+    public static ushort Jump(ushort address) => (ushort)(0x1000 | (address & 0x0FFF));
+    public static ushort Call(ushort address) => (ushort)(0x2000 | (address & 0x0FFF));
+    public static ushort SetV(int register, byte value) => (ushort)(0x6000 | ((register & 0xF) << 8) | value);
+    public static ushort AddV(int register, byte value) => (ushort)(0x7000 | ((register & 0xF) << 8) | value);
+    public static ushort SetI(ushort address) => (ushort)(0xA000 | (address & 0x0FFF));
+    public static ushort Draw(int xRegister, int yRegister, int height) =>
+        (ushort)(0xD000 | ((xRegister & 0xF) << 8) | ((yRegister & 0xF) << 4) | (height & 0xF));
+
     public static Chip8Cpu CreateCpuWithProgram(params byte[] romBytes)
     {
         var cpu = new Chip8Cpu();
         cpu.LoadRom(romBytes);
         return cpu;
     }
+
+    public static Chip8Cpu CreateCpuWithProgram(params ushort[] opcodes) =>
+        CreateCpuWithProgram(Program(opcodes));
 
     public static void ExecuteCycles(Chip8Cpu cpu, int cycles)
     {

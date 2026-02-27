@@ -7,7 +7,7 @@ public sealed class DisplayBufferTests
     [Fact]
     public void Step_With00E0_ClearsFrameBuffer()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x00, 0xE0);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.ClearScreen());
         cpu.State.FrameBuffer[0] = true;
         cpu.State.FrameBuffer[25] = true;
         cpu.State.FrameBuffer[^1] = true;
@@ -22,7 +22,7 @@ public sealed class DisplayBufferTests
     [Fact]
     public void Step_WithDxyn_DrawsSpriteRowAtVxVy()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xD0, 0x11);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.Draw(0, 1, 1));
         cpu.State.I = 0x300;
         cpu.State.Memory[0x300] = 0b1111_0000;
         cpu.State.V[0] = 0;
@@ -42,7 +42,9 @@ public sealed class DisplayBufferTests
     [Fact]
     public void Step_WithDxyn_XorDrawsAndSetsCollisionFlag()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xD0, 0x11, 0xD0, 0x11);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(
+            Chip8TestHelpers.Draw(0, 1, 1),
+            Chip8TestHelpers.Draw(0, 1, 1));
         cpu.State.I = 0x300;
         cpu.State.Memory[0x300] = 0b1111_0000;
         cpu.State.V[0] = 0;
@@ -61,7 +63,7 @@ public sealed class DisplayBufferTests
     [Fact]
     public void Step_WithDxyn_UsesNRowsStartingAtI()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xD0, 0x12);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.Draw(0, 1, 2));
         cpu.State.I = 0x300;
         cpu.State.Memory[0x300] = 0b1000_0000;
         cpu.State.Memory[0x301] = 0b0100_0000;
@@ -79,7 +81,7 @@ public sealed class DisplayBufferTests
     [Fact]
     public void Step_WithDxyn_WrapsAtDisplayEdges()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xD0, 0x12);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.Draw(0, 1, 2));
         cpu.State.I = 0x300;
         cpu.State.Memory[0x300] = 0b1000_0000;
         cpu.State.Memory[0x301] = 0b1000_0000;

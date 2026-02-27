@@ -63,6 +63,13 @@ public sealed class Chip8Cpu
                     return;
                 }
 
+                if (opcode == 0x00EE)
+                {
+                    // 00EE: return from subroutine using the last address pushed by 2NNN.
+                    State.ProgramCounter = PopStack();
+                    return;
+                }
+
                 break;
 
             case 0x6000:
@@ -76,6 +83,12 @@ public sealed class Chip8Cpu
 
             case 0x1000:
                 // 1NNN: jump to address NNN.
+                State.ProgramCounter = (ushort)(opcode & 0x0FFF);
+                return;
+
+            case 0x2000:
+                // 2NNN: call subroutine at NNN, pushing the next instruction address onto the stack.
+                PushStack(State.ProgramCounter);
                 State.ProgramCounter = (ushort)(opcode & 0x0FFF);
                 return;
 
@@ -143,5 +156,27 @@ public sealed class Chip8Cpu
 
         throw new InvalidOperationException(
             $"Unknown or unimplemented opcode: 0x{opcode:X4} at PC 0x{originalPc:X3}.");
+    }
+
+    private void PushStack(ushort address)
+    {
+        if (State.StackPointer >= Chip8State.StackSize)
+        {
+            throw new InvalidOperationException("Stack overflow.");
+        }
+
+        State.Stack[State.StackPointer] = address;
+        State.StackPointer++;
+    }
+
+    private ushort PopStack()
+    {
+        if (State.StackPointer == 0)
+        {
+            throw new InvalidOperationException("Stack underflow.");
+        }
+
+        State.StackPointer--;
+        return State.Stack[State.StackPointer];
     }
 }

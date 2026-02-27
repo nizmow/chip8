@@ -7,7 +7,7 @@ public sealed class CpuFetchDecodeExecuteTests
     [Fact]
     public void Step_With1Nnn_JumpsToAddressNnn()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x12, 0x34);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.Jump(0x234));
 
         var opcode = cpu.Step();
 
@@ -18,7 +18,7 @@ public sealed class CpuFetchDecodeExecuteTests
     [Fact]
     public void Step_WithANnn_SetsIRegisterToAddressNnn()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xAB, 0xCD);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.SetI(0xBCD));
 
         var opcode = cpu.Step();
 
@@ -30,7 +30,7 @@ public sealed class CpuFetchDecodeExecuteTests
     [Fact]
     public void Step_With6Xnn_SetsRegisterVXToImmediateValue()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x6A, 0xBC);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.SetV(0xA, 0xBC));
 
         var opcode = cpu.Step();
 
@@ -42,7 +42,7 @@ public sealed class CpuFetchDecodeExecuteTests
     [Fact]
     public void Step_With7Xnn_AddsImmediateToRegisterVX()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x7A, 0x10);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.AddV(0xA, 0x10));
         cpu.State.V[0xA] = 0x05;
 
         var opcode = cpu.Step();
@@ -55,7 +55,7 @@ public sealed class CpuFetchDecodeExecuteTests
     [Fact]
     public void Step_With7Xnn_WrapsOnOverflow()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x7A, 0x02);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.AddV(0xA, 0x02));
         cpu.State.V[0xA] = 0xFF;
 
         var opcode = cpu.Step();

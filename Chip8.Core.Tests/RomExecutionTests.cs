@@ -14,11 +14,11 @@ public sealed class RomExecutionTests
         // 6100 - V1 = 0
         // D015 - draw 5-byte sprite at (V0, V1)
         var cpu = Chip8TestHelpers.CreateCpuWithProgram(
-            0x00, 0xE0,
-            0xA3, 0x00,
-            0x60, 0x00,
-            0x61, 0x00,
-            0xD0, 0x15);
+            Chip8TestHelpers.ClearScreen(),
+            Chip8TestHelpers.SetI(0x300),
+            Chip8TestHelpers.SetV(0, 0x00),
+            Chip8TestHelpers.SetV(1, 0x00),
+            Chip8TestHelpers.Draw(0, 1, 5));
 
         // Sprite at I (hex digit 0 shape, 4x5)
         cpu.State.Memory[0x300] = 0xF0;
