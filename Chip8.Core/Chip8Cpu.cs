@@ -254,6 +254,39 @@ public sealed class Chip8Cpu
                 State.V[0xF] = collision ? (byte)1 : (byte)0;
                 return;
             }
+
+            case 0xE000:
+            {
+                var x = (opcode & 0x0F00) >> 8;
+                var key = State.V[x];
+                if (key >= Chip8State.KeyCount)
+                {
+                    throw new InvalidOperationException($"Invalid key index in VX: 0x{key:X2}.");
+                }
+
+                switch (opcode & 0x00FF)
+                {
+                    case 0x9E:
+                        // EX9E: skip next instruction if key stored in VX is pressed.
+                        if (State.Keys[key])
+                        {
+                            State.ProgramCounter += 2;
+                        }
+
+                        return;
+
+                    case 0xA1:
+                        // EXA1: skip next instruction if key stored in VX is not pressed.
+                        if (!State.Keys[key])
+                        {
+                            State.ProgramCounter += 2;
+                        }
+
+                        return;
+                }
+
+                break;
+            }
         }
 
         throw new InvalidOperationException(

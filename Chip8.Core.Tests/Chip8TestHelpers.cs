@@ -36,6 +36,8 @@ internal static class Chip8TestHelpers
     public static ushort AddVWithCarry(int targetRegister, int sourceRegister) =>
         (ushort)(0x8004 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
     public static ushort SetI(ushort address) => (ushort)(0xA000 | (address & 0x0FFF));
+    public static ushort SkipIfKeyPressed(int register) => (ushort)(0xE09E | ((register & 0xF) << 8));
+    public static ushort SkipIfKeyNotPressed(int register) => (ushort)(0xE0A1 | ((register & 0xF) << 8));
     public static ushort Draw(int xRegister, int yRegister, int height) =>
         (ushort)(0xD000 | ((xRegister & 0xF) << 8) | ((yRegister & 0xF) << 4) | (height & 0xF));
 
