@@ -59,6 +59,16 @@ public sealed class Chip8Cpu
                 State.V[x] = nn;
                 return;
             }
+
+            case 0x1000:
+                // 1NNN: jump to address NNN.
+                State.ProgramCounter = (ushort)(opcode & 0x0FFF);
+                return;
+
+            case 0xA000:
+                // ANNN: set I to address NNN.
+                State.I = (ushort)(opcode & 0x0FFF);
+                return;
         }
 
         throw new InvalidOperationException(

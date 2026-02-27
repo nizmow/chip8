@@ -5,6 +5,29 @@ using FluentAssertions;
 public sealed class CpuFetchDecodeExecuteTests
 {
     [Fact]
+    public void Step_With1Nnn_JumpsToAddressNnn()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x12, 0x34);
+
+        var opcode = cpu.Step();
+
+        opcode.Should().Be(0x1234);
+        cpu.State.ProgramCounter.Should().Be(0x0234);
+    }
+
+    [Fact]
+    public void Step_WithANnn_SetsIRegisterToAddressNnn()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xAB, 0xCD);
+
+        var opcode = cpu.Step();
+
+        opcode.Should().Be(0xABCD);
+        cpu.State.I.Should().Be(0x0BCD);
+        cpu.State.ProgramCounter.Should().Be((ushort)(Chip8State.ProgramStart + 2));
+    }
+
+    [Fact]
     public void Step_With6Xnn_SetsRegisterVXToImmediateValue()
     {
         var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x6A, 0xBC);
@@ -19,13 +42,13 @@ public sealed class CpuFetchDecodeExecuteTests
     [Fact]
     public void Step_WithUnknownOpcode_ThrowsInvalidOperationException()
     {
-        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x12, 0x34);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xFF, 0xFF);
 
         var act = () => cpu.Step();
 
         act.Should()
             .Throw<InvalidOperationException>()
-            .WithMessage("*0x1234*");
+            .WithMessage("*0xFFFF*");
         cpu.State.ProgramCounter.Should().Be((ushort)(Chip8State.ProgramStart + 2));
     }
 }
