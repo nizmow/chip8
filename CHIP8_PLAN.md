@@ -41,9 +41,9 @@ Initial tests:
 Deliverable: enough opcodes to draw predictable pixels and render a simple ROM output.
 
 Opcode slice (TDD):
-- [ ] Implement and test `00E0` (clear screen).
+- [x] Implement and test `00E0` (clear screen).
 - [ ] Implement and test `1NNN` (jump).
-- [ ] Implement and test `6XNN` (set register).
+- [x] Implement and test `6XNN` (set register).
 - [ ] Implement and test `7XNN` (add immediate).
 - [ ] Implement and test `ANNN` (set I).
 - [ ] Implement and test `DXYN` (draw sprite, including wrap/clipping and VF collision behavior).
