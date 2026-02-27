@@ -78,6 +78,53 @@ public sealed class Chip8Cpu
                 // ANNN: set I to address NNN.
                 State.I = (ushort)(opcode & 0x0FFF);
                 return;
+
+            case 0xD000:
+            {
+                // DXYN: draw N-byte sprite at (VX, VY) using XOR; VF is set on pixel collision.
+                var xRegister = (opcode & 0x0F00) >> 8;
+                var yRegister = (opcode & 0x00F0) >> 4;
+                var height = opcode & 0x000F;
+                var xStart = State.V[xRegister];
+                var yStart = State.V[yRegister];
+                var collision = false;
+
+                // Each sprite row is a byte in memory starting at I.
+                for (var row = 0; row < height; row++)
+                {
+                    var spriteRow = State.Memory[State.I + row];
+                    // Vertical wrap to keep drawing inside 64x32 bounds.
+                    var y = (yStart + row) % Chip8State.DisplayHeight;
+
+                    // Process 8 bits left-to-right (MSB first) in this sprite row byte.
+                    for (var bit = 0; bit < 8; bit++)
+                    {
+                        var spritePixelOn = (spriteRow & (0b1000_0000 >> bit)) != 0;
+                        // Sprite bit 0 means "transparent": leave framebuffer pixel unchanged.
+                        if (!spritePixelOn)
+                        {
+                            continue;
+                        }
+
+                        // Horizontal wrap to keep drawing inside 64x32 bounds.
+                        var x = (xStart + bit) % Chip8State.DisplayWidth;
+                        var pixelIndex = y * Chip8State.DisplayWidth + x;
+
+                        // Collision means we are about to flip an existing lit pixel off.
+                        if (State.FrameBuffer[pixelIndex])
+                        {
+                            collision = true;
+                        }
+
+                        // CHIP-8 drawing is XOR-based, enabling sprite erasing by redraw.
+                        State.FrameBuffer[pixelIndex] ^= true;
+                    }
+                }
+
+                // VF is the collision flag for DXYN.
+                State.V[0xF] = collision ? (byte)1 : (byte)0;
+                return;
+            }
         }
 
         throw new InvalidOperationException(

@@ -46,11 +46,11 @@ Opcode slice (TDD):
 - [x] Implement and test `6XNN` (set register).
 - [x] Implement and test `7XNN` (add immediate).
 - [x] Implement and test `ANNN` (set I).
-- [ ] Implement and test `DXYN` (draw sprite, including wrap/clipping and VF collision behavior).
+- [x] Implement and test `DXYN` (draw sprite, including wrap/clipping and VF collision behavior).
 
 Validation:
-- [ ] Validate draw behavior with known sprite-byte tests.
-- [ ] Run IBM logo ROM (or equivalent simple ROM) in core loop and verify framebuffer changes.
+- [x] Validate draw behavior with known sprite-byte tests.
+- [x] Run IBM logo ROM (or equivalent simple ROM) in core loop and verify framebuffer changes.
 
 ## Milestone 3: Interactive MVP In MonoGame
 
