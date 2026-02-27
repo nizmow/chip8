@@ -56,10 +56,10 @@ Validation:
 
 Deliverable: app launches, shows CHIP-8 output, and accepts keyboard input.
 
-- [ ] Create MonoGame framebuffer renderer for `64x32` with scale.
-- [ ] Map keyboard keys to CHIP-8 keypad.
-- [ ] Add ROM loading from `roms/` at startup.
-- [ ] Run emulation loop: `N` cycles/frame + `60 Hz` timer tick.
+- [x] Create MonoGame framebuffer renderer for `64x32` with scale.
+- [x] Map keyboard keys to CHIP-8 keypad.
+- [x] Add ROM loading from `roms/` at startup.
+- [x] Run emulation loop: `N` cycles/frame + `60 Hz` timer tick.
 - [ ] Add minimal app-level smoke coverage if practical.
 
 ## Milestone 4: Playable Opcode Expansion
@@ -88,16 +88,16 @@ Regression guardrails:
 
 ## MVP Completion Checklist
 
-- [ ] App launches and renders CHIP-8 screen in MonoGame.
-- [ ] Keyboard input works for mapped keys.
-- [ ] Timers decrement at `60 Hz`.
+- [x] App launches and renders CHIP-8 screen in MonoGame.
+- [x] Keyboard input works for mapped keys.
+- [x] Timers decrement at `60 Hz`.
 - [ ] At least one ROM is visibly interactive.
 - [ ] Core has strong opcode/unit coverage for implemented instructions.
 
 ## Suggested Execution Order
 
-1. [ ] Milestone 1
-2. [ ] Milestone 2
+1. [x] Milestone 1
+2. [x] Milestone 2
 3. [ ] Milestone 3
 4. [ ] Milestone 4
 5. [ ] Milestone 5

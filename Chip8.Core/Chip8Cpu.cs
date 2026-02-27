@@ -37,6 +37,20 @@ public sealed class Chip8Cpu
         return opcode;
     }
 
+    public void TickTimers()
+    {
+        // CHIP-8 delay/sound timers tick down at 60 Hz until they reach 0.
+        if (State.DelayTimer > 0)
+        {
+            State.DelayTimer--;
+        }
+
+        if (State.SoundTimer > 0)
+        {
+            State.SoundTimer--;
+        }
+    }
+
     private void Execute(ushort opcode, ushort originalPc)
     {
         switch (opcode & 0xF000)
