@@ -44,7 +44,7 @@ Opcode slice (TDD):
 - [x] Implement and test `00E0` (clear screen).
 - [x] Implement and test `1NNN` (jump).
 - [x] Implement and test `6XNN` (set register).
-- [ ] Implement and test `7XNN` (add immediate).
+- [x] Implement and test `7XNN` (add immediate).
 - [x] Implement and test `ANNN` (set I).
 - [ ] Implement and test `DXYN` (draw sprite, including wrap/clipping and VF collision behavior).
 

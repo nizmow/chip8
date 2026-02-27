@@ -40,6 +40,32 @@ public sealed class CpuFetchDecodeExecuteTests
     }
 
     [Fact]
+    public void Step_With7Xnn_AddsImmediateToRegisterVX()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x7A, 0x10);
+        cpu.State.V[0xA] = 0x05;
+
+        var opcode = cpu.Step();
+
+        opcode.Should().Be(0x7A10);
+        cpu.State.V[0xA].Should().Be(0x15);
+        cpu.State.ProgramCounter.Should().Be((ushort)(Chip8State.ProgramStart + 2));
+    }
+
+    [Fact]
+    public void Step_With7Xnn_WrapsOnOverflow()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0x7A, 0x02);
+        cpu.State.V[0xA] = 0xFF;
+
+        var opcode = cpu.Step();
+
+        opcode.Should().Be(0x7A02);
+        cpu.State.V[0xA].Should().Be(0x01);
+        cpu.State.ProgramCounter.Should().Be((ushort)(Chip8State.ProgramStart + 2));
+    }
+
+    [Fact]
     public void Step_WithUnknownOpcode_ThrowsInvalidOperationException()
     {
         var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xFF, 0xFF);

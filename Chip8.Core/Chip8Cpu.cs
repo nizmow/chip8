@@ -65,6 +65,15 @@ public sealed class Chip8Cpu
                 State.ProgramCounter = (ushort)(opcode & 0x0FFF);
                 return;
 
+            case 0x7000:
+            {
+                // 7XNN: add immediate byte NN to VX (wrapping on overflow).
+                var x = (opcode & 0x0F00) >> 8;
+                var nn = (byte)(opcode & 0x00FF);
+                State.V[x] += nn;
+                return;
+            }
+
             case 0xA000:
                 // ANNN: set I to address NNN.
                 State.I = (ushort)(opcode & 0x0FFF);
