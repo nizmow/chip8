@@ -24,10 +24,7 @@ public sealed class MemoryAndRomLoadTests
     [Fact]
     public void LoadRom_CopiesBytesToProgramStartAddress()
     {
-        var cpu = new Chip8Cpu();
-        byte[] rom = [0xAA, 0xBB, 0xCC];
-
-        cpu.LoadRom(rom);
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(0xAA, 0xBB, 0xCC);
 
         cpu.State.Memory[Chip8State.ProgramStart].Should().Be((byte)0xAA);
         cpu.State.Memory[Chip8State.ProgramStart + 1].Should().Be((byte)0xBB);

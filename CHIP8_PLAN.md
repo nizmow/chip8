@@ -22,9 +22,9 @@ Deliverable: deterministic CPU/state model that can load ROM bytes and execute f
 Test scaffolding:
 - [x] Add `CpuFetchDecodeExecuteTests`.
 - [x] Add `MemoryAndRomLoadTests`.
-- [ ] Add ROM byte loader helper.
-- [ ] Add deterministic CPU fixture factory.
-- [ ] Add step helper (`ExecuteNext()` / `ExecuteCycles(n)`).
+- [x] Add ROM byte loader helper.
+- [x] Add deterministic CPU fixture factory.
+- [x] Add step helper (`ExecuteNext()` / `ExecuteCycles(n)`).
 
 Core implementation:
 - [x] Implement `Chip8State` (V registers, I, PC, SP, stack, memory, timers, keypad, framebuffer).
@@ -34,7 +34,7 @@ Initial tests:
 - [x] Verify reset state correctness.
 - [x] Verify ROM loads at `0x200`.
 - [x] Verify fetch increments PC by 2.
-- [ ] Define and test unknown opcode handling (throw or trap flag).
+- [x] Define and test unknown opcode handling (throw or trap flag).
 
 ## Milestone 2: First Visible Output
 

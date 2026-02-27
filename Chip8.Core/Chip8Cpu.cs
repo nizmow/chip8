@@ -29,6 +29,8 @@ public sealed class Chip8Cpu
         var pc = State.ProgramCounter;
         var opcode = (ushort)((State.Memory[pc] << 8) | State.Memory[pc + 1]);
         State.ProgramCounter += 2;
-        return opcode;
+
+        throw new InvalidOperationException(
+            $"Unknown or unimplemented opcode: 0x{opcode:X4} at PC 0x{pc:X3}.");
     }
 }
