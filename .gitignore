@@ -1,0 +1,18 @@
+# Build outputs
+bin/
+obj/
+
+# Test results
+TestResults/
+
+# User/editor files
+.DS_Store
+*.user
+*.suo
+
+# Local tooling caches created in this workspace
+.dotnet-home/
+.template-hive/
+
+# MonoGame content build artifacts
+*.mgcontent

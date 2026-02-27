@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Chip8.Core.Tests/Chip8.Core.Tests.csproj" />
+  <Project Path="Chip8.Core/Chip8.Core.csproj" />
+  <Project Path="Chip8.MonoGame/Chip8.MonoGame.csproj" />
+</Solution>
