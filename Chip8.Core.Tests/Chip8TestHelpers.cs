@@ -25,6 +25,16 @@ internal static class Chip8TestHelpers
         (ushort)(0x9000 | ((leftRegister & 0xF) << 8) | ((rightRegister & 0xF) << 4));
     public static ushort SetV(int register, byte value) => (ushort)(0x6000 | ((register & 0xF) << 8) | value);
     public static ushort AddV(int register, byte value) => (ushort)(0x7000 | ((register & 0xF) << 8) | value);
+    public static ushort SetVFromV(int targetRegister, int sourceRegister) =>
+        (ushort)(0x8000 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
+    public static ushort OrV(int targetRegister, int sourceRegister) =>
+        (ushort)(0x8001 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
+    public static ushort AndV(int targetRegister, int sourceRegister) =>
+        (ushort)(0x8002 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
+    public static ushort XorV(int targetRegister, int sourceRegister) =>
+        (ushort)(0x8003 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
+    public static ushort AddVWithCarry(int targetRegister, int sourceRegister) =>
+        (ushort)(0x8004 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
     public static ushort SetI(ushort address) => (ushort)(0xA000 | (address & 0x0FFF));
     public static ushort Draw(int xRegister, int yRegister, int height) =>
         (ushort)(0xD000 | ((xRegister & 0xF) << 8) | ((yRegister & 0xF) << 4) | (height & 0xF));

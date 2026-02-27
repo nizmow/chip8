@@ -69,7 +69,7 @@ Deliverable: enough instruction support for simple interactive/playable ROMs.
 Opcode expansion (TDD):
 - [x] Implement and test `3XNN`, `4XNN`, `5XY0`, `9XY0`.
 - [x] Implement and test `2NNN`, `00EE`.
-- [ ] Implement and test `8XY0`, `8XY1`, `8XY2`, `8XY3`, `8XY4`.
+- [x] Implement and test `8XY0`, `8XY1`, `8XY2`, `8XY3`, `8XY4`.
 - [ ] Implement and test `EX9E`, `EXA1`.
 - [ ] Implement and test `FX07`, `FX15`, `FX18`, `FX1E`, `FX0A`.
 

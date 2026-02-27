@@ -145,6 +145,46 @@ public sealed class Chip8Cpu
                 return;
             }
 
+            case 0x8000:
+            {
+                var x = (opcode & 0x0F00) >> 8;
+                var y = (opcode & 0x00F0) >> 4;
+
+                switch (opcode & 0x000F)
+                {
+                    case 0x0:
+                        // 8XY0: set VX = VY.
+                        State.V[x] = State.V[y];
+                        return;
+
+                    case 0x1:
+                        // 8XY1: set VX = VX OR VY.
+                        State.V[x] |= State.V[y];
+                        return;
+
+                    case 0x2:
+                        // 8XY2: set VX = VX AND VY.
+                        State.V[x] &= State.V[y];
+                        return;
+
+                    case 0x3:
+                        // 8XY3: set VX = VX XOR VY.
+                        State.V[x] ^= State.V[y];
+                        return;
+
+                    case 0x4:
+                    {
+                        // 8XY4: set VX = VX + VY, VF = carry.
+                        var sum = State.V[x] + State.V[y];
+                        State.V[x] = (byte)sum;
+                        State.V[0xF] = sum > byte.MaxValue ? (byte)1 : (byte)0;
+                        return;
+                    }
+                }
+
+                break;
+            }
+
             case 0x9000:
             {
                 // 9XY0: skip next instruction if VX does not equal VY.
