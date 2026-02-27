@@ -17,6 +17,12 @@ internal static class Chip8TestHelpers
     public static ushort Return() => 0x00EE;
     public static ushort Jump(ushort address) => (ushort)(0x1000 | (address & 0x0FFF));
     public static ushort Call(ushort address) => (ushort)(0x2000 | (address & 0x0FFF));
+    public static ushort SkipIfEqual(int register, byte value) => (ushort)(0x3000 | ((register & 0xF) << 8) | value);
+    public static ushort SkipIfNotEqual(int register, byte value) => (ushort)(0x4000 | ((register & 0xF) << 8) | value);
+    public static ushort SkipIfRegistersEqual(int leftRegister, int rightRegister) =>
+        (ushort)(0x5000 | ((leftRegister & 0xF) << 8) | ((rightRegister & 0xF) << 4));
+    public static ushort SkipIfRegistersNotEqual(int leftRegister, int rightRegister) =>
+        (ushort)(0x9000 | ((leftRegister & 0xF) << 8) | ((rightRegister & 0xF) << 4));
     public static ushort SetV(int register, byte value) => (ushort)(0x6000 | ((register & 0xF) << 8) | value);
     public static ushort AddV(int register, byte value) => (ushort)(0x7000 | ((register & 0xF) << 8) | value);
     public static ushort SetI(ushort address) => (ushort)(0xA000 | (address & 0x0FFF));

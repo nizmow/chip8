@@ -67,7 +67,7 @@ Deliverable: app launches, shows CHIP-8 output, and accepts keyboard input.
 Deliverable: enough instruction support for simple interactive/playable ROMs.
 
 Opcode expansion (TDD):
-- [ ] Implement and test `3XNN`, `4XNN`, `5XY0`, `9XY0`.
+- [x] Implement and test `3XNN`, `4XNN`, `5XY0`, `9XY0`.
 - [x] Implement and test `2NNN`, `00EE`.
 - [ ] Implement and test `8XY0`, `8XY1`, `8XY2`, `8XY3`, `8XY4`.
 - [ ] Implement and test `EX9E`, `EXA1`.

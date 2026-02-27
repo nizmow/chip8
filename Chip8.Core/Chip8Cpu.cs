@@ -92,12 +92,74 @@ public sealed class Chip8Cpu
                 State.ProgramCounter = (ushort)(opcode & 0x0FFF);
                 return;
 
+            case 0x3000:
+            {
+                // 3XNN: skip next instruction if VX equals NN.
+                var x = (opcode & 0x0F00) >> 8;
+                var nn = (byte)(opcode & 0x00FF);
+                if (State.V[x] == nn)
+                {
+                    State.ProgramCounter += 2;
+                }
+
+                return;
+            }
+
+            case 0x4000:
+            {
+                // 4XNN: skip next instruction if VX does not equal NN.
+                var x = (opcode & 0x0F00) >> 8;
+                var nn = (byte)(opcode & 0x00FF);
+                if (State.V[x] != nn)
+                {
+                    State.ProgramCounter += 2;
+                }
+
+                return;
+            }
+
+            case 0x5000:
+            {
+                // 5XY0: skip next instruction if VX equals VY.
+                var x = (opcode & 0x0F00) >> 8;
+                var y = (opcode & 0x00F0) >> 4;
+                if ((opcode & 0x000F) != 0)
+                {
+                    break;
+                }
+
+                if (State.V[x] == State.V[y])
+                {
+                    State.ProgramCounter += 2;
+                }
+
+                return;
+            }
+
             case 0x7000:
             {
                 // 7XNN: add immediate byte NN to VX (wrapping on overflow).
                 var x = (opcode & 0x0F00) >> 8;
                 var nn = (byte)(opcode & 0x00FF);
                 State.V[x] += nn;
+                return;
+            }
+
+            case 0x9000:
+            {
+                // 9XY0: skip next instruction if VX does not equal VY.
+                var x = (opcode & 0x0F00) >> 8;
+                var y = (opcode & 0x00F0) >> 4;
+                if ((opcode & 0x000F) != 0)
+                {
+                    break;
+                }
+
+                if (State.V[x] != State.V[y])
+                {
+                    State.ProgramCounter += 2;
+                }
+
                 return;
             }
 
