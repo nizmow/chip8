@@ -38,6 +38,11 @@ internal static class Chip8TestHelpers
     public static ushort SetI(ushort address) => (ushort)(0xA000 | (address & 0x0FFF));
     public static ushort SkipIfKeyPressed(int register) => (ushort)(0xE09E | ((register & 0xF) << 8));
     public static ushort SkipIfKeyNotPressed(int register) => (ushort)(0xE0A1 | ((register & 0xF) << 8));
+    public static ushort GetDelayTimer(int register) => (ushort)(0xF007 | ((register & 0xF) << 8));
+    public static ushort WaitForKey(int register) => (ushort)(0xF00A | ((register & 0xF) << 8));
+    public static ushort SetDelayTimer(int register) => (ushort)(0xF015 | ((register & 0xF) << 8));
+    public static ushort SetSoundTimer(int register) => (ushort)(0xF018 | ((register & 0xF) << 8));
+    public static ushort AddI(int register) => (ushort)(0xF01E | ((register & 0xF) << 8));
     public static ushort Draw(int xRegister, int yRegister, int height) =>
         (ushort)(0xD000 | ((xRegister & 0xF) << 8) | ((yRegister & 0xF) << 4) | (height & 0xF));
 

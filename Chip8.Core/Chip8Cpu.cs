@@ -287,6 +287,53 @@ public sealed class Chip8Cpu
 
                 break;
             }
+
+            case 0xF000:
+            {
+                var x = (opcode & 0x0F00) >> 8;
+
+                switch (opcode & 0x00FF)
+                {
+                    case 0x07:
+                        // FX07: set VX = delay timer.
+                        State.V[x] = State.DelayTimer;
+                        return;
+
+                    case 0x0A:
+                    {
+                        // FX0A: block until a key is pressed, then store the key index in VX.
+                        for (byte keyIndex = 0; keyIndex < Chip8State.KeyCount; keyIndex++)
+                        {
+                            if (State.Keys[keyIndex])
+                            {
+                                State.V[x] = keyIndex;
+                                return;
+                            }
+                        }
+
+                        // Rewind PC so the same instruction is retried next cycle.
+                        State.ProgramCounter = originalPc;
+                        return;
+                    }
+
+                    case 0x15:
+                        // FX15: set delay timer = VX.
+                        State.DelayTimer = State.V[x];
+                        return;
+
+                    case 0x18:
+                        // FX18: set sound timer = VX.
+                        State.SoundTimer = State.V[x];
+                        return;
+
+                    case 0x1E:
+                        // FX1E: set I = I + VX.
+                        State.I += State.V[x];
+                        return;
+                }
+
+                break;
+            }
         }
 
         throw new InvalidOperationException(
