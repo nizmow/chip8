@@ -31,12 +31,20 @@ try
         return;
     }
 
+    if (options.Headless)
+    {
+        Environment.ExitCode = HeadlessRunner.Run(romPath, options);
+        return;
+    }
+
     using var game = new Game1(romPath);
     game.Run();
 }
 catch (ArgumentException ex)
 {
     Console.Error.WriteLine(ex.Message);
-    Console.Error.WriteLine("Usage: dotnet run --project Chip8.MonoGame [-- --list-roms | --rom <name-or-path>]");
+    Console.Error.WriteLine(
+        "Usage: dotnet run --project Chip8.MonoGame -- " +
+        "[--list-roms] [--rom <name-or-path>] [--headless] [--cycles <n>] [--dump-framebuffer] [--dump-memory]");
     Environment.ExitCode = 1;
 }

@@ -121,45 +121,10 @@ public class Game1 : Game
 
     private void LoadStartupRom()
     {
-        if (_romPath is not null)
-        {
-            var romBytes = File.ReadAllBytes(_romPath);
-            _cpu.Reset();
-            _cpu.LoadRom(romBytes);
-            _isHalted = false;
-            Window.Title = $"CHIP-8 - {Path.GetFileName(_romPath)}";
-            Console.WriteLine($"Loaded ROM: {Path.GetFileName(_romPath)}");
-            return;
-        }
-
-        LoadInlineDemoRom();
-    }
-
-    private void LoadInlineDemoRom()
-    {
-        // Clear screen, set I, set coordinates, draw 5-row sprite, then idle forever.
-        byte[] program =
-        [
-            0x00, 0xE0,
-            0xA3, 0x00,
-            0x60, 0x08,
-            0x61, 0x06,
-            0xD0, 0x15,
-            0x12, 0x0A
-        ];
-
-        _cpu.Reset();
-        _cpu.LoadRom(program);
+        var romName = RomBootstrap.LoadStartupRom(_cpu, _romPath);
         _isHalted = false;
-        Window.Title = "CHIP-8 - inline demo";
-        Console.WriteLine("Loaded ROM: inline demo");
-
-        // A simple "0" glyph at I=0x300.
-        _cpu.State.Memory[0x300] = 0xF0;
-        _cpu.State.Memory[0x301] = 0x90;
-        _cpu.State.Memory[0x302] = 0x90;
-        _cpu.State.Memory[0x303] = 0x90;
-        _cpu.State.Memory[0x304] = 0xF0;
+        Window.Title = $"CHIP-8 - {romName}";
+        Console.WriteLine($"Loaded ROM: {romName}");
     }
 
     private void UpdateKeys()

@@ -8,11 +8,19 @@ namespace Chip8.MonoGame;
 internal sealed class LauncherOptions
 {
     public string? RequestedRom { get; init; }
+    public int? Cycles { get; init; }
+    public bool DumpFramebuffer { get; init; }
+    public bool DumpMemory { get; init; }
+    public bool Headless { get; init; }
     public bool ListRoms { get; init; }
 
     public static LauncherOptions Parse(string[] args)
     {
         string? requestedRom = null;
+        int? cycles = null;
+        var dumpFramebuffer = false;
+        var dumpMemory = false;
+        var headless = false;
         var listRoms = false;
 
         for (var i = 0; i < args.Length; i++)
@@ -22,6 +30,32 @@ internal sealed class LauncherOptions
                 case "--list-roms":
                 case "-l":
                     listRoms = true;
+                    break;
+
+                case "--headless":
+                    headless = true;
+                    break;
+
+                case "--dump-framebuffer":
+                    dumpFramebuffer = true;
+                    break;
+
+                case "--dump-memory":
+                    dumpMemory = true;
+                    break;
+
+                case "--cycles":
+                    if (i + 1 >= args.Length)
+                    {
+                        throw new ArgumentException("Missing value for --cycles.");
+                    }
+
+                    if (!int.TryParse(args[++i], out var parsedCycles) || parsedCycles < 0)
+                    {
+                        throw new ArgumentException("Invalid value for --cycles. Expected a non-negative integer.");
+                    }
+
+                    cycles = parsedCycles;
                     break;
 
                 case "--rom":
@@ -41,6 +75,10 @@ internal sealed class LauncherOptions
 
         return new LauncherOptions
         {
+            Cycles = cycles,
+            DumpFramebuffer = dumpFramebuffer,
+            DumpMemory = dumpMemory,
+            Headless = headless || dumpFramebuffer || dumpMemory || cycles.HasValue,
             RequestedRom = requestedRom,
             ListRoms = listRoms
         };
