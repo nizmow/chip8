@@ -16,3 +16,5 @@ TestResults/
 
 # MonoGame content build artifacts
 *.mgcontent
+
+roms/

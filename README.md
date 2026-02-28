@@ -1,0 +1,69 @@
+# CHIP-8 Emulator
+
+A CHIP-8 emulator in C# with a MonoGame frontend and a test-driven core.
+
+## Projects
+- `Chip8.Core`: emulator state and opcode execution
+- `Chip8.Core.Tests`: unit tests for opcode and VM behavior
+- `Chip8.MonoGame`: desktop frontend, rendering, keyboard input, ROM launching
+
+## Status
+- Core VM state, framebuffer, timers, stack, keypad state
+- Implemented opcode groups:
+  - `00E0`, `00EE`
+  - `1NNN`, `2NNN`
+  - `3XNN`, `4XNN`, `5XY0`, `6XNN`, `7XNN`, `8XY0`-`8XY4`, `9XY0`
+  - `ANNN`, `DXYN`
+  - `EX9E`, `EXA1`
+  - `FX07`, `FX0A`, `FX15`, `FX18`, `FX1E`
+
+## Run
+```bash
+mise run run
+```
+
+This will load the first ROM found in `./roms`. If no ROM is available, it falls back to an inline demo.
+
+## CLI
+List ROMs:
+```bash
+mise run roms
+```
+
+Run a specific ROM by filename:
+```bash
+mise run run -- --rom 2-ibm-logo.ch8
+```
+
+Run a specific ROM by path:
+```bash
+mise run run -- --rom ./roms/6-keypad.ch8
+```
+
+## Controls
+CHIP-8 keypad is mapped like this:
+
+```text
+1 2 3 C    ->    1 2 3 4
+4 5 6 D    ->    Q W E R
+7 8 9 E    ->    A S D F
+A 0 B F    ->    Z X C V
+```
+
+`Esc` exits.
+
+## Tests
+```bash
+mise run test
+```
+
+## ROMs
+Drop `.ch8`, `.rom`, or `.bin` files into `./roms`.
+
+## Common Tasks
+```bash
+mise run build
+mise run test
+mise run roms
+mise run run
+```

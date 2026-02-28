@@ -1,2 +1,18 @@
 [tools]
 dotnet = "10.0.103"
+
+[tasks.build]
+description = "Build the full solution"
+run = "dotnet build Chip8.slnx"
+
+[tasks.test]
+description = "Run the core test suite"
+run = "dotnet test Chip8.Core.Tests/Chip8.Core.Tests.csproj"
+
+[tasks.run]
+description = "Run the MonoGame frontend; pass ROM args after --"
+run = "dotnet run --project Chip8.MonoGame -- {{arg(name='args', var=true)}}"
+
+[tasks.roms]
+description = "List ROMs available in ./roms"
+run = "dotnet run --project Chip8.MonoGame -- --list-roms"

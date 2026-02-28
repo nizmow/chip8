@@ -1,2 +1,42 @@
-﻿using var game = new Chip8.MonoGame.Game1();
-game.Run();
+﻿using System;
+using System.IO;
+using Chip8.MonoGame;
+
+try
+{
+    var options = LauncherOptions.Parse(args);
+    if (options.ListRoms)
+    {
+        var roms = RomLocator.FindAvailableRoms();
+        if (roms.Count == 0)
+        {
+            Console.WriteLine("No ROMs found in ./roms.");
+            return;
+        }
+
+        Console.WriteLine("Available ROMs:");
+        foreach (var rom in roms)
+        {
+            Console.WriteLine($"- {Path.GetFileName(rom)}");
+        }
+
+        return;
+    }
+
+    var romPath = RomLocator.ResolveRomPath(options.RequestedRom);
+    if (options.RequestedRom is not null && romPath is null)
+    {
+        Console.Error.WriteLine($"ROM not found: {options.RequestedRom}");
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    using var game = new Game1(romPath);
+    game.Run();
+}
+catch (ArgumentException ex)
+{
+    Console.Error.WriteLine(ex.Message);
+    Console.Error.WriteLine("Usage: dotnet run --project Chip8.MonoGame [-- --list-roms | --rom <name-or-path>]");
+    Environment.ExitCode = 1;
+}

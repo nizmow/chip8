@@ -26,14 +26,16 @@ public class Game1 : Game
 
     private readonly GraphicsDeviceManager _graphics;
     private readonly Chip8Cpu _cpu = new();
+    private readonly string? _romPath;
     private SpriteBatch _spriteBatch = null!;
     private Texture2D _pixelTexture = null!;
     private double _cpuAccumulatorSeconds;
     private double _timerAccumulatorSeconds;
     private bool _isHalted;
 
-    public Game1()
+    public Game1(string? romPath = null)
     {
+        _romPath = romPath;
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
@@ -119,11 +121,14 @@ public class Game1 : Game
 
     private void LoadStartupRom()
     {
-        if (TryLoadRomFromRomsDirectory(out var romBytes))
+        if (_romPath is not null)
         {
+            var romBytes = File.ReadAllBytes(_romPath);
             _cpu.Reset();
             _cpu.LoadRom(romBytes);
             _isHalted = false;
+            Window.Title = $"CHIP-8 - {Path.GetFileName(_romPath)}";
+            Console.WriteLine($"Loaded ROM: {Path.GetFileName(_romPath)}");
             return;
         }
 
@@ -146,6 +151,8 @@ public class Game1 : Game
         _cpu.Reset();
         _cpu.LoadRom(program);
         _isHalted = false;
+        Window.Title = "CHIP-8 - inline demo";
+        Console.WriteLine("Loaded ROM: inline demo");
 
         // A simple "0" glyph at I=0x300.
         _cpu.State.Memory[0x300] = 0xF0;
@@ -167,41 +174,5 @@ public class Game1 : Game
                 _cpu.State.Keys[chipKey] = true;
             }
         }
-    }
-
-    private static bool TryLoadRomFromRomsDirectory(out byte[] romBytes)
-    {
-        var baseDirectory = AppContext.BaseDirectory;
-        var candidateDirectories = new[]
-        {
-            Path.Combine(baseDirectory, "roms"),
-            Path.GetFullPath(Path.Combine(baseDirectory, "..", "..", "..", "..", "roms"))
-        };
-
-        var patterns = new[] { "*.ch8", "*.rom", "*.bin" };
-        foreach (var directory in candidateDirectories)
-        {
-            if (!Directory.Exists(directory))
-            {
-                continue;
-            }
-
-            foreach (var pattern in patterns)
-            {
-                var firstMatch = Directory
-                    .GetFiles(directory, pattern)
-                    .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-                    .FirstOrDefault();
-
-                if (firstMatch is not null)
-                {
-                    romBytes = File.ReadAllBytes(firstMatch);
-                    return true;
-                }
-            }
-        }
-
-        romBytes = [];
-        return false;
     }
 }
