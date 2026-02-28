@@ -53,6 +53,13 @@ internal static class HeadlessRunner
             Console.WriteLine(DebugDumpFormatter.FormatFramebuffer(cpu.State));
         }
 
+        if (options.DumpState)
+        {
+            Console.WriteLine();
+            Console.WriteLine("State:");
+            Console.WriteLine(DebugDumpFormatter.FormatState(cpu.State));
+        }
+
         if (options.DumpMemory)
         {
             Console.WriteLine();
@@ -84,7 +91,7 @@ internal static class HeadlessRunner
                 if (string.Equals(inputEvent.Action, "down", StringComparison.OrdinalIgnoreCase))
                 {
                     activeKeys[chipKey.Value] = true;
-                    cpu.State.PendingKeyPress = chipKey.Value;
+                    cpu.State.EnqueuePendingKeyPress(chipKey.Value);
                 }
                 else
                 {

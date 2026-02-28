@@ -70,7 +70,7 @@ internal static class DebuggerRunner
                     {
                         var key = ParseChipKey(parts);
                         activeKeys[key] = true;
-                        cpu.State.PendingKeyPress = (byte)key;
+                        cpu.State.EnqueuePendingKeyPress((byte)key);
                         SyncKeys(cpu, activeKeys);
                         Console.WriteLine($"Key {key:X1} down");
                         break;

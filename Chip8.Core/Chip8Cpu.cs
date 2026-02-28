@@ -333,11 +333,10 @@ public sealed class Chip8Cpu
 
                     case 0x0A:
                     {
-                        // FX0A: block until a key press has been latched, then store its key index in VX.
-                        if (State.PendingKeyPress is byte keyIndex)
+                        // FX0A: block until a queued key press is available, then store its key index in VX.
+                        if (State.TryDequeuePendingKeyPress(out var keyIndex))
                         {
                             State.V[x] = keyIndex;
-                            State.PendingKeyPress = null;
                             State.IsWaitingForKey = false;
                             return;
                         }

@@ -128,13 +128,30 @@ public sealed class TimerAndMiscOpcodeTests
     public void Step_WithFX0A_WithPendingKeyPress_StoresKeyIndexAndAdvances()
     {
         var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.WaitForKey(0xA));
-        cpu.State.PendingKeyPress = 0x5;
+        cpu.State.EnqueuePendingKeyPress(0x5);
 
         cpu.Step();
 
         cpu.State.IsWaitingForKey.Should().BeFalse();
         cpu.State.V[0xA].Should().Be(0x05);
-        cpu.State.PendingKeyPress.Should().BeNull();
+        cpu.State.PendingKeyPressCount.Should().Be(0);
         cpu.State.ProgramCounter.Should().Be((ushort)(Chip8State.ProgramStart + 2));
+    }
+
+    [Fact]
+    public void Step_WithFX0A_WithMultiplePendingKeyPresses_ConsumesThemInArrivalOrder()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(
+            Chip8TestHelpers.WaitForKey(0xA),
+            Chip8TestHelpers.WaitForKey(0xB));
+        cpu.State.EnqueuePendingKeyPress(0x5);
+        cpu.State.EnqueuePendingKeyPress(0x6);
+
+        cpu.Step();
+        cpu.Step();
+
+        cpu.State.V[0xA].Should().Be(0x05);
+        cpu.State.V[0xB].Should().Be(0x06);
+        cpu.State.PendingKeyPressCount.Should().Be(0);
     }
 }

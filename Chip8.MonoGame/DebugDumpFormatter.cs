@@ -62,7 +62,8 @@ internal static class DebugDumpFormatter
     {
         var builder = new StringBuilder();
         builder.AppendLine($"PC={state.ProgramCounter:X3} I={state.I:X3} SP={state.StackPointer:X2} DT={state.DelayTimer:X2} ST={state.SoundTimer:X2}");
-        builder.AppendLine($"PendingKey={(state.PendingKeyPress is byte key ? key.ToString("X1") : "-")}");
+        var pendingKey = state.PeekPendingKeyPress();
+        builder.AppendLine($"PendingKeys={(pendingKey is byte key ? $"{key:X1} ({state.PendingKeyPressCount})" : "-")}");
         for (var i = 0; i < Chip8State.RegisterCount; i++)
         {
             if (i > 0 && i % 8 == 0)

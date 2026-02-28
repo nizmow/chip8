@@ -53,6 +53,11 @@ Headless framebuffer dump after a fixed number of cycles:
 mise run run -- --rom 2-ibm-logo.ch8 --headless --cycles 40 --dump-framebuffer
 ```
 
+Headless state dump after a fixed number of cycles:
+```bash
+mise run run -- --rom 3-corax+.ch8 --headless --cycles 1200 --dump-state
+```
+
 Optional full memory dump:
 ```bash
 mise run run -- --rom 2-ibm-logo.ch8 --headless --cycles 40 --dump-memory

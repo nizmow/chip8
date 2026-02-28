@@ -61,7 +61,12 @@ Deliverable: app launches, shows CHIP-8 output, and accepts keyboard input.
 - [x] Add ROM loading from `roms/` at startup.
 - [x] Run emulation loop: `N` cycles/frame + `60 Hz` timer tick.
 - [x] Add basic launcher/CLI UX for ROM selection and listing.
+- [x] Add configurable CPU pacing and tune a reasonable default/working range for interactive ROMs.
 - [ ] Add minimal app-level smoke coverage if practical.
+
+Runtime notes:
+- Current default CPU pacing is `1800 Hz`, with `2400 Hz` working better for the `keypad` ROM during manual testing.
+- CHIP-8 timer behavior remains fixed at `60 Hz`; CPU instruction rate is treated as implementation-configurable.
 
 ## Milestone 4: Playable Opcode Expansion
 
@@ -88,12 +93,13 @@ Deliverable: safer iteration with reproducible behavior checks.
 
 Regression guardrails:
 - [x] Add ROM-based regression harness.
-- [ ] Execute fixed cycle counts and assert framebuffer snapshots and/or register states.
+- [x] Execute fixed cycle counts and assert framebuffer snapshots and/or register states.
 - [x] Add headless framebuffer dump to stdout.
 - [x] Add optional memory dump to stdout.
 - [x] Add `mise` tasks and concise project README.
 - [ ] Keep opcode implementation table-driven to reduce decode bugs.
 - [ ] Ensure `dotnet test` remains green as a pre-merge quality gate.
+- [x] Replace single-slot `PendingKeyPress` with a small input queue if rapid taps can still be lost in live frontend input.
 
 ## MVP Completion Checklist
 
@@ -106,6 +112,7 @@ Regression guardrails:
 ## Current Focus
 
 - [ ] Verify `keypad`, `beep`, and `quirks` behavior interactively in the MonoGame frontend.
+- [ ] Decide whether to raise the default CPU pacing from `1800 Hz` to `2400 Hz` after more ROM testing.
 
 ## Suggested Execution Order
 

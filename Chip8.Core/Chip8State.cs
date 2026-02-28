@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Chip8.Core;
 
 public sealed class Chip8State
@@ -16,8 +18,8 @@ public sealed class Chip8State
     public byte[] Memory { get; } = new byte[MemorySize];
     public ushort[] Stack { get; } = new ushort[StackSize];
     public bool[] Keys { get; } = new bool[KeyCount];
-    // Latched key press used by FX0A so a press can be consumed when the VM reaches the wait opcode.
-    public byte? PendingKeyPress { get; set; }
+    // Queued key presses used by FX0A so rapid taps are consumed in arrival order.
+    private Queue<byte> PendingKeyPresses { get; } = new();
     // Monochrome display stored as 1D buffer of 64x32 pixels.
     public bool[] FrameBuffer { get; } = new bool[DisplayWidth * DisplayHeight];
 
@@ -27,6 +29,7 @@ public sealed class Chip8State
     public byte DelayTimer { get; set; }
     public byte SoundTimer { get; set; }
     public bool IsWaitingForKey { get; set; }
+    public int PendingKeyPressCount => PendingKeyPresses.Count;
 
     public void Reset()
     {
@@ -41,7 +44,22 @@ public sealed class Chip8State
         StackPointer = 0;
         DelayTimer = 0;
         SoundTimer = 0;
-        PendingKeyPress = null;
+        PendingKeyPresses.Clear();
         IsWaitingForKey = false;
+    }
+
+    public void EnqueuePendingKeyPress(byte key)
+    {
+        PendingKeyPresses.Enqueue(key);
+    }
+
+    public bool TryDequeuePendingKeyPress(out byte key)
+    {
+        return PendingKeyPresses.TryDequeue(out key);
+    }
+
+    public byte? PeekPendingKeyPress()
+    {
+        return PendingKeyPresses.TryPeek(out var key) ? key : null;
     }
 }

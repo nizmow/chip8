@@ -17,6 +17,6 @@ internal static class EmulationRuntime
 
     public static bool IsBlockedOnKeyWait(Chip8Cpu cpu)
     {
-        return cpu.State.IsWaitingForKey && cpu.State.PendingKeyPress is null;
+        return cpu.State.IsWaitingForKey && cpu.State.PendingKeyPressCount == 0;
     }
 }

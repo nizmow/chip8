@@ -161,8 +161,8 @@ public class Game1 : Game
                 _cpu.State.Keys[chipKey] = true;
                 if (!wasDown)
                 {
-                    _cpu.State.PendingKeyPress = (byte)chipKey;
-                    Trace($"keydown host={key} chip={chipKey:X1} pending={chipKey:X1} waiting={_cpu.State.IsWaitingForKey} pc={_cpu.State.ProgramCounter:X3}");
+                    _cpu.State.EnqueuePendingKeyPress((byte)chipKey);
+                    Trace($"keydown host={key} chip={chipKey:X1} pending={FormatPendingKeys()} waiting={_cpu.State.IsWaitingForKey} pc={_cpu.State.ProgramCounter:X3}");
                 }
             }
             else if (wasDown)
@@ -185,7 +185,7 @@ public class Game1 : Game
         if (opcodeTail == 0x0A && (opcode & 0xF000) == 0xF000)
         {
             Trace(
-                $"exec pc={pcBefore:X3} opcode={opcode:X4} pcNow={_cpu.State.ProgramCounter:X3} waiting={_cpu.State.IsWaitingForKey} pending={FormatPendingKey()} dt={_cpu.State.DelayTimer:X2} st={_cpu.State.SoundTimer:X2}");
+                $"exec pc={pcBefore:X3} opcode={opcode:X4} pcNow={_cpu.State.ProgramCounter:X3} waiting={_cpu.State.IsWaitingForKey} pending={FormatPendingKeys()} dt={_cpu.State.DelayTimer:X2} st={_cpu.State.SoundTimer:X2}");
             return;
         }
 
@@ -213,13 +213,19 @@ public class Game1 : Game
 
         var stateText = _cpu.State.IsWaitingForKey ? "enter-wait" : "exit-wait";
         Trace(
-            $"{stateText} pc={_cpu.State.ProgramCounter:X3} pending={FormatPendingKey()} dt={_cpu.State.DelayTimer:X2} st={_cpu.State.SoundTimer:X2}");
+            $"{stateText} pc={_cpu.State.ProgramCounter:X3} pending={FormatPendingKeys()} dt={_cpu.State.DelayTimer:X2} st={_cpu.State.SoundTimer:X2}");
         _previousWaitingForKey = _cpu.State.IsWaitingForKey;
     }
 
-    private string FormatPendingKey()
+    private string FormatPendingKeys()
     {
-        return _cpu.State.PendingKeyPress is byte key ? key.ToString("X1") : "-";
+        var firstPending = _cpu.State.PeekPendingKeyPress();
+        if (firstPending is null)
+        {
+            return "-";
+        }
+
+        return $"{firstPending.Value:X1}({_cpu.State.PendingKeyPressCount})";
     }
 
     private string FormatPressedKeys()
