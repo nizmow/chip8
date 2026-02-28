@@ -11,13 +11,14 @@ The emulator defaults to `1800 Hz` CPU pacing with timers fixed at `60 Hz`. CPU 
 
 ## Status
 - Core VM state, framebuffer, timers, stack, keypad state
+- MonoGame frontend, headless runner, console debugger, scripted input harness
 - Implemented opcode groups:
   - `00E0`, `00EE`
   - `1NNN`, `2NNN`
-  - `3XNN`, `4XNN`, `5XY0`, `6XNN`, `7XNN`, `8XY0`-`8XY4`, `9XY0`
+  - `3XNN`, `4XNN`, `5XY0`, `6XNN`, `7XNN`, `8XY0`-`8XY7`, `8XYE`, `9XY0`
   - `ANNN`, `DXYN`
   - `EX9E`, `EXA1`
-  - `FX07`, `FX0A`, `FX15`, `FX18`, `FX1E`
+  - `FX07`, `FX0A`, `FX15`, `FX18`, `FX1E`, `FX33`, `FX55`, `FX65`
 
 ## Run
 ```bash

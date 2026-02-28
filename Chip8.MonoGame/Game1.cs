@@ -1,6 +1,5 @@
 ﻿using Chip8.Core;
 using System;
-using System.IO;
 using System.Linq;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
@@ -41,7 +40,7 @@ public class Game1 : Game
     {
         _romPath = romPath;
         _cpuHz = cpuHz;
-        _cpuStepSeconds = 1.0 / cpuHz;
+        _cpuStepSeconds = EmulationRuntime.GetCpuStepSeconds(cpuHz);
         _traceInput = traceInput;
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
@@ -81,7 +80,7 @@ public class Game1 : Game
 
         while (_cpuAccumulatorSeconds >= _cpuStepSeconds && !_isHalted)
         {
-            if (_cpu.State.IsWaitingForKey && _cpu.State.PendingKeyPress is null)
+            if (EmulationRuntime.IsBlockedOnKeyWait(_cpu))
             {
                 // FX0A is a blocking wait: don't spin the CPU or build up catch-up work while paused.
                 Trace($"blocked waiting for key pc={_cpu.State.ProgramCounter:X3} dt={_cpu.State.DelayTimer:X2} st={_cpu.State.SoundTimer:X2}");

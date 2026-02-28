@@ -7,7 +7,7 @@ internal static class DebuggerRunner
 {
     public static int Run(string? romPath, LauncherOptions options)
     {
-        var cyclesPerFrame = Math.Max(1, (int)Math.Round(options.CpuHz / LauncherOptions.TimerHz));
+        var cyclesPerFrame = EmulationRuntime.GetCyclesPerTimerTick(options.CpuHz);
         var cpu = new Chip8Cpu();
         var activeKeys = new bool[Chip8State.KeyCount];
         var romName = RomBootstrap.LoadStartupRom(cpu, romPath);
@@ -134,7 +134,7 @@ internal static class DebuggerRunner
         SyncKeys(cpu, activeKeys);
         for (var i = 0; i < cycles; i++)
         {
-            if (cpu.State.IsWaitingForKey && cpu.State.PendingKeyPress is null)
+            if (EmulationRuntime.IsBlockedOnKeyWait(cpu))
             {
                 break;
             }
@@ -166,7 +166,7 @@ internal static class DebuggerRunner
             SyncKeys(cpu, activeKeys);
             for (var i = 0; i < cyclesPerFrame; i++)
             {
-                if (cpu.State.IsWaitingForKey && cpu.State.PendingKeyPress is null)
+                if (EmulationRuntime.IsBlockedOnKeyWait(cpu))
                 {
                     break;
                 }

@@ -65,7 +65,7 @@ internal static class HeadlessRunner
 
     private static bool RunFrames(Chip8Cpu cpu, int frames, IReadOnlyList<InputEvent> script, double cpuHz)
     {
-        var cyclesPerFrame = Math.Max(1, (int)Math.Round(cpuHz / LauncherOptions.TimerHz));
+        var cyclesPerFrame = EmulationRuntime.GetCyclesPerTimerTick(cpuHz);
         var activeKeys = new bool[Chip8State.KeyCount];
         var scriptIndex = 0;
 
@@ -98,7 +98,7 @@ internal static class HeadlessRunner
 
             for (var i = 0; i < cyclesPerFrame; i++)
             {
-                if (cpu.State.IsWaitingForKey && cpu.State.PendingKeyPress is null)
+                if (EmulationRuntime.IsBlockedOnKeyWait(cpu))
                 {
                     break;
                 }
