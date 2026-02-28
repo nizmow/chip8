@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -11,10 +12,7 @@ namespace Chip8.MonoGame;
 public class Game1 : Game
 {
     private const int PixelScale = 12;
-    private const double CpuHz = 600.0;
-    private const double TimerHz = 60.0;
-    private const double CpuStepSeconds = 1.0 / CpuHz;
-    private const double TimerStepSeconds = 1.0 / TimerHz;
+    private const double TimerStepSeconds = 1.0 / LauncherOptions.TimerHz;
 
     private static readonly (Keys Key, int ChipKey)[] KeyMap =
     [
@@ -27,18 +25,28 @@ public class Game1 : Game
     private readonly GraphicsDeviceManager _graphics;
     private readonly Chip8Cpu _cpu = new();
     private readonly string? _romPath;
+    private readonly double _cpuHz;
+    private readonly double _cpuStepSeconds;
+    private readonly bool _traceInput;
+    private readonly Stopwatch _runTime = Stopwatch.StartNew();
     private SpriteBatch _spriteBatch = null!;
     private Texture2D _pixelTexture = null!;
+    private KeyboardState _previousKeyboardState;
     private double _cpuAccumulatorSeconds;
     private double _timerAccumulatorSeconds;
     private bool _isHalted;
+    private bool _previousWaitingForKey;
 
-    public Game1(string? romPath = null)
+    public Game1(string? romPath = null, double cpuHz = LauncherOptions.DefaultCpuHz, bool traceInput = false)
     {
         _romPath = romPath;
+        _cpuHz = cpuHz;
+        _cpuStepSeconds = 1.0 / cpuHz;
+        _traceInput = traceInput;
         _graphics = new GraphicsDeviceManager(this);
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
+        IsFixedTimeStep = false;
 
         _graphics.PreferredBackBufferWidth = Chip8State.DisplayWidth * PixelScale;
         _graphics.PreferredBackBufferHeight = Chip8State.DisplayHeight * PixelScale;
@@ -71,11 +79,21 @@ public class Game1 : Game
         _cpuAccumulatorSeconds += elapsedSeconds;
         _timerAccumulatorSeconds += elapsedSeconds;
 
-        while (_cpuAccumulatorSeconds >= CpuStepSeconds && !_isHalted)
+        while (_cpuAccumulatorSeconds >= _cpuStepSeconds && !_isHalted)
         {
+            if (_cpu.State.IsWaitingForKey && _cpu.State.PendingKeyPress is null)
+            {
+                // FX0A is a blocking wait: don't spin the CPU or build up catch-up work while paused.
+                Trace($"blocked waiting for key pc={_cpu.State.ProgramCounter:X3} dt={_cpu.State.DelayTimer:X2} st={_cpu.State.SoundTimer:X2}");
+                _cpuAccumulatorSeconds = 0;
+                break;
+            }
+
             try
             {
-                _cpu.Step();
+                var pcBefore = _cpu.State.ProgramCounter;
+                var opcode = _cpu.Step();
+                TraceExecution(pcBefore, opcode);
             }
             catch (InvalidOperationException)
             {
@@ -83,7 +101,7 @@ public class Game1 : Game
                 _isHalted = true;
             }
 
-            _cpuAccumulatorSeconds -= CpuStepSeconds;
+            _cpuAccumulatorSeconds -= _cpuStepSeconds;
         }
 
         while (_timerAccumulatorSeconds >= TimerStepSeconds)
@@ -91,6 +109,8 @@ public class Game1 : Game
             _cpu.TickTimers();
             _timerAccumulatorSeconds -= TimerStepSeconds;
         }
+
+        TraceWaitStateTransitions();
 
         base.Update(gameTime);
     }
@@ -123,8 +143,9 @@ public class Game1 : Game
     {
         var romName = RomBootstrap.LoadStartupRom(_cpu, _romPath);
         _isHalted = false;
-        Window.Title = $"CHIP-8 - {romName}";
-        Console.WriteLine($"Loaded ROM: {romName}");
+        _previousWaitingForKey = _cpu.State.IsWaitingForKey;
+        Window.Title = $"CHIP-8 - {romName} @ {_cpuHz:0} Hz";
+        Console.WriteLine($"Loaded ROM: {romName} (CPU {_cpuHz:0} Hz)");
     }
 
     private void UpdateKeys()
@@ -134,10 +155,91 @@ public class Game1 : Game
 
         foreach (var (key, chipKey) in KeyMap)
         {
-            if (keyboard.IsKeyDown(key))
+            var isDown = keyboard.IsKeyDown(key);
+            var wasDown = _previousKeyboardState.IsKeyDown(key);
+            if (isDown)
             {
                 _cpu.State.Keys[chipKey] = true;
+                if (!wasDown)
+                {
+                    _cpu.State.PendingKeyPress = (byte)chipKey;
+                    Trace($"keydown host={key} chip={chipKey:X1} pending={chipKey:X1} waiting={_cpu.State.IsWaitingForKey} pc={_cpu.State.ProgramCounter:X3}");
+                }
+            }
+            else if (wasDown)
+            {
+                Trace($"keyup host={key} chip={chipKey:X1} waiting={_cpu.State.IsWaitingForKey} pc={_cpu.State.ProgramCounter:X3}");
             }
         }
+
+        _previousKeyboardState = keyboard;
+    }
+
+    private void TraceExecution(ushort pcBefore, ushort opcode)
+    {
+        if (!_traceInput)
+        {
+            return;
+        }
+
+        var opcodeTail = opcode & 0x00FF;
+        if (opcodeTail == 0x0A && (opcode & 0xF000) == 0xF000)
+        {
+            Trace(
+                $"exec pc={pcBefore:X3} opcode={opcode:X4} pcNow={_cpu.State.ProgramCounter:X3} waiting={_cpu.State.IsWaitingForKey} pending={FormatPendingKey()} dt={_cpu.State.DelayTimer:X2} st={_cpu.State.SoundTimer:X2}");
+            return;
+        }
+
+        if ((opcodeTail == 0x9E || opcodeTail == 0xA1) && (opcode & 0xF000) == 0xE000)
+        {
+            var x = (opcode & 0x0F00) >> 8;
+            var keyIndex = _cpu.State.V[x];
+            var keyState = keyIndex < Chip8State.KeyCount && _cpu.State.Keys[keyIndex];
+            Trace(
+                $"exec pc={pcBefore:X3} opcode={opcode:X4} vx=V{x:X1} value={keyIndex:X2} keyDown={keyState} keys=[{FormatPressedKeys()}] pcNow={_cpu.State.ProgramCounter:X3}");
+        }
+    }
+
+    private void TraceWaitStateTransitions()
+    {
+        if (!_traceInput)
+        {
+            return;
+        }
+
+        if (_cpu.State.IsWaitingForKey == _previousWaitingForKey)
+        {
+            return;
+        }
+
+        var stateText = _cpu.State.IsWaitingForKey ? "enter-wait" : "exit-wait";
+        Trace(
+            $"{stateText} pc={_cpu.State.ProgramCounter:X3} pending={FormatPendingKey()} dt={_cpu.State.DelayTimer:X2} st={_cpu.State.SoundTimer:X2}");
+        _previousWaitingForKey = _cpu.State.IsWaitingForKey;
+    }
+
+    private string FormatPendingKey()
+    {
+        return _cpu.State.PendingKeyPress is byte key ? key.ToString("X1") : "-";
+    }
+
+    private string FormatPressedKeys()
+    {
+        var pressedKeys = KeyMap
+            .Where(mapping => _cpu.State.Keys[mapping.ChipKey])
+            .Select(mapping => mapping.ChipKey.ToString("X1"))
+            .ToArray();
+
+        return pressedKeys.Length == 0 ? "-" : string.Join(string.Empty, pressedKeys);
+    }
+
+    private void Trace(string message)
+    {
+        if (!_traceInput)
+        {
+            return;
+        }
+
+        Console.WriteLine($"[{_runTime.Elapsed.TotalSeconds,7:0.000}s] {message}");
     }
 }

@@ -333,17 +333,17 @@ public sealed class Chip8Cpu
 
                     case 0x0A:
                     {
-                        // FX0A: block until a key is pressed, then store the key index in VX.
-                        for (byte keyIndex = 0; keyIndex < Chip8State.KeyCount; keyIndex++)
+                        // FX0A: block until a key press has been latched, then store its key index in VX.
+                        if (State.PendingKeyPress is byte keyIndex)
                         {
-                            if (State.Keys[keyIndex])
-                            {
-                                State.V[x] = keyIndex;
-                                return;
-                            }
+                            State.V[x] = keyIndex;
+                            State.PendingKeyPress = null;
+                            State.IsWaitingForKey = false;
+                            return;
                         }
 
                         // Rewind PC so the same instruction is retried next cycle.
+                        State.IsWaitingForKey = true;
                         State.ProgramCounter = originalPc;
                         return;
                     }

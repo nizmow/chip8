@@ -50,12 +50,36 @@ assert_runs() {
   echo "PASS run ${rom}"
 }
 
+assert_framebuffer_with_script() {
+  local rom="$1"
+  local frames="$2"
+  local script="$3"
+  local expected_file="$4"
+
+  require_file "roms/${rom}"
+  require_file "${script}"
+  require_file "${expected_file}"
+
+  local output
+  output="$(mise run run -- --rom "${rom}" --headless --frames "${frames}" --script "${script}" --dump-framebuffer)"
+
+  local actual
+  actual="$(printf '%s\n' "${output}" | extract_framebuffer)"
+
+  if ! diff -u "${expected_file}" <(printf '%s\n' "${actual}"); then
+    echo "Scripted framebuffer assertion failed for ${rom}" >&2
+    exit 1
+  fi
+
+  echo "PASS scripted framebuffer ${rom}"
+}
+
 assert_framebuffer "1-chip8-logo.ch8" 80 "fixtures/1-chip8-logo.framebuffer.txt"
 assert_framebuffer "2-ibm-logo.ch8" 80 "fixtures/2-ibm-logo.framebuffer.txt"
+assert_framebuffer_with_script "6-keypad.ch8" 120 "scripts/keypad-tap-5.json" "fixtures/6-keypad.tap-5.framebuffer.txt"
 assert_runs "3-corax+.ch8" 1200
 assert_runs "4-flags.ch8" 800
 assert_runs "5-quirks.ch8" 500
-assert_runs "6-keypad.ch8" 500
 assert_runs "7-beep.ch8" 500
 
 echo "Integration checks passed"

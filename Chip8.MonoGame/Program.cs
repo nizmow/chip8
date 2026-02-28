@@ -31,13 +31,19 @@ try
         return;
     }
 
+    if (options.Debugger)
+    {
+        Environment.ExitCode = DebuggerRunner.Run(romPath, options);
+        return;
+    }
+
     if (options.Headless)
     {
         Environment.ExitCode = HeadlessRunner.Run(romPath, options);
         return;
     }
 
-    using var game = new Game1(romPath);
+    using var game = new Game1(romPath, options.CpuHz, options.TraceInput);
     game.Run();
 }
 catch (ArgumentException ex)
@@ -45,6 +51,6 @@ catch (ArgumentException ex)
     Console.Error.WriteLine(ex.Message);
     Console.Error.WriteLine(
         "Usage: dotnet run --project Chip8.MonoGame -- " +
-        "[--list-roms] [--rom <name-or-path>] [--headless] [--cycles <n>] [--dump-framebuffer] [--dump-memory]");
+        "[--list-roms] [--rom <name-or-path>] [--debugger] [--headless] [--trace-input] [--cpu-hz <n>] [--cycles <n>] [--frames <n>] [--script <path>] [--dump-framebuffer] [--dump-memory]");
     Environment.ExitCode = 1;
 }

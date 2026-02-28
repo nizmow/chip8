@@ -2,6 +2,8 @@
 
 A CHIP-8 emulator in C# with a MonoGame frontend and a test-driven core.
 
+The emulator defaults to `1800 Hz` CPU pacing with timers fixed at `60 Hz`. CPU rate is configurable because CHIP-8 instruction rate is not standardized across historical interpreters.
+
 ## Projects
 - `Chip8.Core`: emulator state and opcode execution
 - `Chip8.Core.Tests`: unit tests for opcode and VM behavior
@@ -40,6 +42,11 @@ Run a specific ROM by path:
 mise run run -- --rom ./roms/6-keypad.ch8
 ```
 
+Tune CPU pacing for a ROM:
+```bash
+mise run run -- --rom 6-keypad.ch8 --cpu-hz 1800
+```
+
 Headless framebuffer dump after a fixed number of cycles:
 ```bash
 mise run run -- --rom 2-ibm-logo.ch8 --headless --cycles 40 --dump-framebuffer
@@ -48,6 +55,21 @@ mise run run -- --rom 2-ibm-logo.ch8 --headless --cycles 40 --dump-framebuffer
 Optional full memory dump:
 ```bash
 mise run run -- --rom 2-ibm-logo.ch8 --headless --cycles 40 --dump-memory
+```
+
+Headless frame-based run with scripted input:
+```bash
+mise run run -- --rom 6-keypad.ch8 --headless --frames 120 --script scripts/keypad-tap-5.json --dump-framebuffer
+```
+
+Console debugger:
+```bash
+mise run run -- --rom 6-keypad.ch8 --debugger
+```
+
+Live input trace for GUI debugging:
+```bash
+mise run run -- --rom 6-keypad.ch8 --cpu-hz 1800 --trace-input
 ```
 
 ## Controls

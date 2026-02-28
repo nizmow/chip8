@@ -16,6 +16,8 @@ public sealed class Chip8State
     public byte[] Memory { get; } = new byte[MemorySize];
     public ushort[] Stack { get; } = new ushort[StackSize];
     public bool[] Keys { get; } = new bool[KeyCount];
+    // Latched key press used by FX0A so a press can be consumed when the VM reaches the wait opcode.
+    public byte? PendingKeyPress { get; set; }
     // Monochrome display stored as 1D buffer of 64x32 pixels.
     public bool[] FrameBuffer { get; } = new bool[DisplayWidth * DisplayHeight];
 
@@ -24,6 +26,7 @@ public sealed class Chip8State
     public byte StackPointer { get; set; }
     public byte DelayTimer { get; set; }
     public byte SoundTimer { get; set; }
+    public bool IsWaitingForKey { get; set; }
 
     public void Reset()
     {
@@ -38,5 +41,7 @@ public sealed class Chip8State
         StackPointer = 0;
         DelayTimer = 0;
         SoundTimer = 0;
+        PendingKeyPress = null;
+        IsWaitingForKey = false;
     }
 }

@@ -1,0 +1,6 @@
+[
+  { "frame": 10, "key": "5", "action": "down" },
+  { "frame": 18, "key": "5", "action": "up" },
+  { "frame": 40, "key": "5", "action": "down" },
+  { "frame": 48, "key": "5", "action": "up" }
+]

@@ -1,5 +1,5 @@
 using System;
-using System.Text;
+using System.Collections.Generic;
 using Chip8.Core;
 
 namespace Chip8.MonoGame;
@@ -10,21 +10,39 @@ internal static class HeadlessRunner
     {
         var cpu = new Chip8Cpu();
         var romName = RomBootstrap.LoadStartupRom(cpu, romPath);
-        var cycles = options.Cycles ?? 100;
+        Console.WriteLine($"Loaded ROM: {romName} (CPU {options.CpuHz:0} Hz)");
 
-        Console.WriteLine($"Loaded ROM: {romName}");
-        Console.WriteLine($"Running headless for {cycles} cycle(s)");
-
-        for (var i = 0; i < cycles; i++)
+        if (options.ScriptPath is not null || options.Frames.HasValue)
         {
-            try
+            var frames = options.Frames ?? 60;
+            var script = options.ScriptPath is not null ? InputScript.Load(options.ScriptPath) : Array.Empty<InputEvent>();
+            Console.WriteLine($"Running headless for {frames} frame(s)");
+            if (options.ScriptPath is not null)
             {
-                cpu.Step();
+                Console.WriteLine($"Using input script: {options.ScriptPath}");
             }
-            catch (InvalidOperationException ex)
+
+            if (!RunFrames(cpu, frames, script, options.CpuHz))
             {
-                Console.Error.WriteLine(ex.Message);
                 return 1;
+            }
+        }
+        else
+        {
+            var cycles = options.Cycles ?? 100;
+            Console.WriteLine($"Running headless for {cycles} cycle(s)");
+
+            for (var i = 0; i < cycles; i++)
+            {
+                try
+                {
+                    cpu.Step();
+                }
+                catch (InvalidOperationException ex)
+                {
+                    Console.Error.WriteLine(ex.Message);
+                    return 1;
+                }
             }
         }
 
@@ -32,63 +50,73 @@ internal static class HeadlessRunner
         {
             Console.WriteLine();
             Console.WriteLine("Framebuffer:");
-            Console.WriteLine(FormatFramebuffer(cpu.State));
+            Console.WriteLine(DebugDumpFormatter.FormatFramebuffer(cpu.State));
         }
 
         if (options.DumpMemory)
         {
             Console.WriteLine();
             Console.WriteLine("Memory:");
-            Console.WriteLine(FormatMemory(cpu.State));
+            Console.WriteLine(DebugDumpFormatter.FormatMemory(cpu.State));
         }
 
         return 0;
     }
 
-    private static string FormatFramebuffer(Chip8State state)
+    private static bool RunFrames(Chip8Cpu cpu, int frames, IReadOnlyList<InputEvent> script, double cpuHz)
     {
-        var builder = new StringBuilder();
-        for (var y = 0; y < Chip8State.DisplayHeight; y++)
+        var cyclesPerFrame = Math.Max(1, (int)Math.Round(cpuHz / LauncherOptions.TimerHz));
+        var activeKeys = new bool[Chip8State.KeyCount];
+        var scriptIndex = 0;
+
+        for (var frame = 0; frame < frames; frame++)
         {
-            for (var x = 0; x < Chip8State.DisplayWidth; x++)
+            while (scriptIndex < script.Count && script[scriptIndex].Frame == frame)
             {
-                var index = (y * Chip8State.DisplayWidth) + x;
-                builder.Append(state.FrameBuffer[index] ? '#' : '.');
-            }
-
-            if (y < Chip8State.DisplayHeight - 1)
-            {
-                builder.AppendLine();
-            }
-        }
-
-        return builder.ToString();
-    }
-
-    private static string FormatMemory(Chip8State state)
-    {
-        var builder = new StringBuilder();
-        for (var address = 0; address < Chip8State.MemorySize; address += 16)
-        {
-            builder.Append(address.ToString("X3"));
-            builder.Append(": ");
-
-            for (var offset = 0; offset < 16; offset++)
-            {
-                if (offset > 0)
+                var inputEvent = script[scriptIndex];
+                var chipKey = InputScript.ParseChipKey(inputEvent.Key);
+                if (chipKey is null)
                 {
-                    builder.Append(' ');
+                    Console.Error.WriteLine($"Invalid key in input script: {inputEvent.Key}");
+                    return false;
                 }
 
-                builder.Append(state.Memory[address + offset].ToString("X2"));
+                if (string.Equals(inputEvent.Action, "down", StringComparison.OrdinalIgnoreCase))
+                {
+                    activeKeys[chipKey.Value] = true;
+                    cpu.State.PendingKeyPress = chipKey.Value;
+                }
+                else
+                {
+                    activeKeys[chipKey.Value] = false;
+                }
+
+                scriptIndex++;
             }
 
-            if (address < Chip8State.MemorySize - 16)
+            Array.Copy(activeKeys, cpu.State.Keys, Chip8State.KeyCount);
+
+            for (var i = 0; i < cyclesPerFrame; i++)
             {
-                builder.AppendLine();
+                if (cpu.State.IsWaitingForKey && cpu.State.PendingKeyPress is null)
+                {
+                    break;
+                }
+
+                try
+                {
+                    cpu.Step();
+                }
+                catch (InvalidOperationException ex)
+                {
+                    Console.Error.WriteLine(ex.Message);
+                    return false;
+                }
             }
+
+            cpu.TickTimers();
         }
 
-        return builder.ToString();
+        return true;
     }
 }
