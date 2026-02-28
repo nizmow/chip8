@@ -180,6 +180,38 @@ public sealed class Chip8Cpu
                         State.V[0xF] = sum > byte.MaxValue ? (byte)1 : (byte)0;
                         return;
                     }
+
+                    case 0x5:
+                    {
+                        // 8XY5: set VX = VX - VY, VF = NOT borrow.
+                        State.V[0xF] = State.V[x] >= State.V[y] ? (byte)1 : (byte)0;
+                        State.V[x] = (byte)(State.V[x] - State.V[y]);
+                        return;
+                    }
+
+                    case 0x6:
+                    {
+                        // 8XY6: shift VX right by 1, VF = least significant bit before shift.
+                        State.V[0xF] = (byte)(State.V[x] & 0x1);
+                        State.V[x] >>= 1;
+                        return;
+                    }
+
+                    case 0x7:
+                    {
+                        // 8XY7: set VX = VY - VX, VF = NOT borrow.
+                        State.V[0xF] = State.V[y] >= State.V[x] ? (byte)1 : (byte)0;
+                        State.V[x] = (byte)(State.V[y] - State.V[x]);
+                        return;
+                    }
+
+                    case 0xE:
+                    {
+                        // 8XYE: shift VX left by 1, VF = most significant bit before shift.
+                        State.V[0xF] = (byte)((State.V[x] & 0b1000_0000) >> 7);
+                        State.V[x] <<= 1;
+                        return;
+                    }
                 }
 
                 break;
@@ -329,6 +361,34 @@ public sealed class Chip8Cpu
                     case 0x1E:
                         // FX1E: set I = I + VX.
                         State.I += State.V[x];
+                        return;
+
+                    case 0x33:
+                    {
+                        // FX33: store binary-coded decimal digits of VX at I, I+1, and I+2.
+                        var value = State.V[x];
+                        State.Memory[State.I] = (byte)(value / 100);
+                        State.Memory[State.I + 1] = (byte)((value / 10) % 10);
+                        State.Memory[State.I + 2] = (byte)(value % 10);
+                        return;
+                    }
+
+                    case 0x55:
+                        // FX55: store V0 through VX into memory starting at I.
+                        for (var register = 0; register <= x; register++)
+                        {
+                            State.Memory[State.I + register] = State.V[register];
+                        }
+
+                        return;
+
+                    case 0x65:
+                        // FX65: load V0 through VX from memory starting at I.
+                        for (var register = 0; register <= x; register++)
+                        {
+                            State.V[register] = State.Memory[State.I + register];
+                        }
+
                         return;
                 }
 

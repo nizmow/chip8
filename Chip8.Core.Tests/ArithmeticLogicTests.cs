@@ -80,4 +80,67 @@ public sealed class ArithmeticLogicTests
         cpu.State.V[0xA].Should().Be(0x20);
         cpu.State.V[0xF].Should().Be(0x01);
     }
+
+    [Fact]
+    public void Step_With8Xy5_SubtractsVyFromVx_AndSetsNoBorrowFlag()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.SubtractV(0xA, 0xB));
+        cpu.State.V[0xA] = 0x30;
+        cpu.State.V[0xB] = 0x10;
+
+        cpu.Step();
+
+        cpu.State.V[0xA].Should().Be(0x20);
+        cpu.State.V[0xF].Should().Be(0x01);
+    }
+
+    [Fact]
+    public void Step_With8Xy5_SubtractsVyFromVx_AndClearsFlagOnBorrow()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.SubtractV(0xA, 0xB));
+        cpu.State.V[0xA] = 0x10;
+        cpu.State.V[0xB] = 0x30;
+
+        cpu.Step();
+
+        cpu.State.V[0xA].Should().Be(0xE0);
+        cpu.State.V[0xF].Should().Be(0x00);
+    }
+
+    [Fact]
+    public void Step_With8Xy6_ShiftsVxRight_AndStoresLeastSignificantBitInVf()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.ShiftRightV(0xA, 0xB));
+        cpu.State.V[0xA] = 0b0000_0101;
+
+        cpu.Step();
+
+        cpu.State.V[0xA].Should().Be(0b0000_0010);
+        cpu.State.V[0xF].Should().Be(0x01);
+    }
+
+    [Fact]
+    public void Step_With8Xy7_SetsVxToVyMinusVx_AndSetsNoBorrowFlag()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.ReverseSubtractV(0xA, 0xB));
+        cpu.State.V[0xA] = 0x10;
+        cpu.State.V[0xB] = 0x30;
+
+        cpu.Step();
+
+        cpu.State.V[0xA].Should().Be(0x20);
+        cpu.State.V[0xF].Should().Be(0x01);
+    }
+
+    [Fact]
+    public void Step_With8XyE_ShiftsVxLeft_AndStoresMostSignificantBitInVf()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.ShiftLeftV(0xA, 0xB));
+        cpu.State.V[0xA] = 0b1000_0001;
+
+        cpu.Step();
+
+        cpu.State.V[0xA].Should().Be(0b0000_0010);
+        cpu.State.V[0xF].Should().Be(0x01);
+    }
 }

@@ -16,3 +16,11 @@ run = "dotnet run --project Chip8.MonoGame -- {{arg(name='args', var=true)}}"
 [tasks.roms]
 description = "List ROMs available in ./roms"
 run = "dotnet run --project Chip8.MonoGame -- --list-roms"
+
+[tasks.fetch-roms]
+description = "Fetch the Timendus CHIP-8 test ROMs into ./roms"
+run = "bash scripts/fetch-roms.sh"
+
+[tasks.integ]
+description = "Run headless integration checks against the ROM set"
+run = "bash scripts/run-integration.sh"

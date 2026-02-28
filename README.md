@@ -67,12 +67,24 @@ A 0 B F    ->    Z X C V
 mise run test
 ```
 
+Integration suite:
+```bash
+mise run integ
+```
+
 ## ROMs
 Drop `.ch8`, `.rom`, or `.bin` files into `./roms`.
+
+Fetch the Timendus test ROMs automatically:
+```bash
+mise run fetch-roms
+```
 
 ## Common Tasks
 ```bash
 mise run build
+mise run fetch-roms
+mise run integ
 mise run test
 mise run roms
 mise run run

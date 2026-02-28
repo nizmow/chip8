@@ -51,6 +51,55 @@ public sealed class TimerAndMiscOpcodeTests
     }
 
     [Fact]
+    public void Step_WithFX33_StoresBcdDigitsOfVxAtI()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.StoreBcd(0xA));
+        cpu.State.I = 0x300;
+        cpu.State.V[0xA] = 231;
+
+        cpu.Step();
+
+        cpu.State.Memory[0x300].Should().Be(2);
+        cpu.State.Memory[0x301].Should().Be(3);
+        cpu.State.Memory[0x302].Should().Be(1);
+        cpu.State.I.Should().Be(0x300);
+    }
+
+    [Fact]
+    public void Step_WithFX55_StoresV0ThroughVxIntoMemoryStartingAtI()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.StoreRegisters(0x2));
+        cpu.State.I = 0x300;
+        cpu.State.V[0] = 0x11;
+        cpu.State.V[1] = 0x22;
+        cpu.State.V[2] = 0x33;
+
+        cpu.Step();
+
+        cpu.State.Memory[0x300].Should().Be(0x11);
+        cpu.State.Memory[0x301].Should().Be(0x22);
+        cpu.State.Memory[0x302].Should().Be(0x33);
+        cpu.State.I.Should().Be(0x300);
+    }
+
+    [Fact]
+    public void Step_WithFX65_LoadsV0ThroughVxFromMemoryStartingAtI()
+    {
+        var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.LoadRegisters(0x2));
+        cpu.State.I = 0x300;
+        cpu.State.Memory[0x300] = 0x11;
+        cpu.State.Memory[0x301] = 0x22;
+        cpu.State.Memory[0x302] = 0x33;
+
+        cpu.Step();
+
+        cpu.State.V[0].Should().Be(0x11);
+        cpu.State.V[1].Should().Be(0x22);
+        cpu.State.V[2].Should().Be(0x33);
+        cpu.State.I.Should().Be(0x300);
+    }
+
+    [Fact]
     public void Step_WithFX0A_WithoutPressedKey_RepeatsSameInstruction()
     {
         var cpu = Chip8TestHelpers.CreateCpuWithProgram(Chip8TestHelpers.WaitForKey(0xA));

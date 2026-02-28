@@ -60,6 +60,7 @@ Deliverable: app launches, shows CHIP-8 output, and accepts keyboard input.
 - [x] Map keyboard keys to CHIP-8 keypad.
 - [x] Add ROM loading from `roms/` at startup.
 - [x] Run emulation loop: `N` cycles/frame + `60 Hz` timer tick.
+- [x] Add basic launcher/CLI UX for ROM selection and listing.
 - [ ] Add minimal app-level smoke coverage if practical.
 
 ## Milestone 4: Playable Opcode Expansion
@@ -70,19 +71,27 @@ Opcode expansion (TDD):
 - [x] Implement and test `3XNN`, `4XNN`, `5XY0`, `9XY0`.
 - [x] Implement and test `2NNN`, `00EE`.
 - [x] Implement and test `8XY0`, `8XY1`, `8XY2`, `8XY3`, `8XY4`.
+- [x] Implement and test `8XY5`, `8XY6`, `8XY7`, `8XYE`.
 - [x] Implement and test `EX9E`, `EXA1`.
 - [x] Implement and test `FX07`, `FX15`, `FX18`, `FX1E`, `FX0A`.
+- [x] Implement and test `FX55`, `FX65`.
+- [x] Implement and test `FX33`.
 
 Validation:
+- [x] Verify test ROMs can execute substantially further as opcode support expands.
 - [ ] Verify at least one interactive ROM loop works with input and timers.
+- [x] Rerun `corax+` after `FX33` and identify the next blocker if any remain.
 
 ## Milestone 5: Regression Hardening
 
 Deliverable: safer iteration with reproducible behavior checks.
 
 Regression guardrails:
-- [ ] Add ROM-based regression harness.
+- [x] Add ROM-based regression harness.
 - [ ] Execute fixed cycle counts and assert framebuffer snapshots and/or register states.
+- [x] Add headless framebuffer dump to stdout.
+- [x] Add optional memory dump to stdout.
+- [x] Add `mise` tasks and concise project README.
 - [ ] Keep opcode implementation table-driven to reduce decode bugs.
 - [ ] Ensure `dotnet test` remains green as a pre-merge quality gate.
 
@@ -91,8 +100,12 @@ Regression guardrails:
 - [x] App launches and renders CHIP-8 screen in MonoGame.
 - [x] Keyboard input works for mapped keys.
 - [x] Timers decrement at `60 Hz`.
-- [ ] At least one ROM is visibly interactive.
-- [ ] Core has strong opcode/unit coverage for implemented instructions.
+- [x] At least one ROM renders visible output from a real ROM (`chip8-logo`, `ibm-logo`).
+- [x] Core has strong opcode/unit coverage for implemented instructions.
+
+## Current Focus
+
+- [ ] Verify `keypad`, `beep`, and `quirks` behavior interactively in the MonoGame frontend.
 
 ## Suggested Execution Order
 

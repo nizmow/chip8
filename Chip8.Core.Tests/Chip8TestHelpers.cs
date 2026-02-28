@@ -35,6 +35,14 @@ internal static class Chip8TestHelpers
         (ushort)(0x8003 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
     public static ushort AddVWithCarry(int targetRegister, int sourceRegister) =>
         (ushort)(0x8004 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
+    public static ushort SubtractV(int targetRegister, int sourceRegister) =>
+        (ushort)(0x8005 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
+    public static ushort ShiftRightV(int targetRegister, int sourceRegister) =>
+        (ushort)(0x8006 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
+    public static ushort ReverseSubtractV(int targetRegister, int sourceRegister) =>
+        (ushort)(0x8007 | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
+    public static ushort ShiftLeftV(int targetRegister, int sourceRegister) =>
+        (ushort)(0x800E | ((targetRegister & 0xF) << 8) | ((sourceRegister & 0xF) << 4));
     public static ushort SetI(ushort address) => (ushort)(0xA000 | (address & 0x0FFF));
     public static ushort SkipIfKeyPressed(int register) => (ushort)(0xE09E | ((register & 0xF) << 8));
     public static ushort SkipIfKeyNotPressed(int register) => (ushort)(0xE0A1 | ((register & 0xF) << 8));
@@ -43,6 +51,9 @@ internal static class Chip8TestHelpers
     public static ushort SetDelayTimer(int register) => (ushort)(0xF015 | ((register & 0xF) << 8));
     public static ushort SetSoundTimer(int register) => (ushort)(0xF018 | ((register & 0xF) << 8));
     public static ushort AddI(int register) => (ushort)(0xF01E | ((register & 0xF) << 8));
+    public static ushort StoreBcd(int register) => (ushort)(0xF033 | ((register & 0xF) << 8));
+    public static ushort StoreRegisters(int register) => (ushort)(0xF055 | ((register & 0xF) << 8));
+    public static ushort LoadRegisters(int register) => (ushort)(0xF065 | ((register & 0xF) << 8));
     public static ushort Draw(int xRegister, int yRegister, int height) =>
         (ushort)(0xD000 | ((xRegister & 0xF) << 8) | ((yRegister & 0xF) << 4) | (height & 0xF));
 
