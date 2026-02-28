@@ -2,6 +2,7 @@
 using System;
 using System.Linq;
 using System.Diagnostics;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -11,6 +12,8 @@ namespace Chip8.MonoGame;
 public class Game1 : Game
 {
     private const int PixelScale = 12;
+    private const int SoundIndicatorSize = 18;
+    private const int SoundIndicatorMargin = 10;
     private const double TimerStepSeconds = 1.0 / LauncherOptions.TimerHz;
 
     private static readonly (Keys Key, int ChipKey)[] KeyMap =
@@ -30,6 +33,7 @@ public class Game1 : Game
     private readonly Stopwatch _runTime = Stopwatch.StartNew();
     private SpriteBatch _spriteBatch = null!;
     private Texture2D _pixelTexture = null!;
+    private SoundEffectInstance? _beepInstance;
     private KeyboardState _previousKeyboardState;
     private double _cpuAccumulatorSeconds;
     private double _timerAccumulatorSeconds;
@@ -63,6 +67,7 @@ public class Game1 : Game
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _pixelTexture = new Texture2D(GraphicsDevice, 1, 1);
         _pixelTexture.SetData([Color.White]);
+        _beepInstance = CreateBeepInstance();
     }
 
     protected override void Update(GameTime gameTime)
@@ -109,6 +114,7 @@ public class Game1 : Game
             _timerAccumulatorSeconds -= TimerStepSeconds;
         }
 
+        UpdateBeep();
         TraceWaitStateTransitions();
 
         base.Update(gameTime);
@@ -133,9 +139,30 @@ public class Game1 : Game
                 _spriteBatch.Draw(_pixelTexture, destination, Color.LimeGreen);
             }
         }
+
+        if (_cpu.State.SoundTimer > 0)
+        {
+            var indicator = new Rectangle(
+                SoundIndicatorMargin,
+                SoundIndicatorMargin,
+                SoundIndicatorSize,
+                SoundIndicatorSize);
+            _spriteBatch.Draw(_pixelTexture, indicator, Color.Gold);
+        }
+
         _spriteBatch.End();
 
         base.Draw(gameTime);
+    }
+
+    protected override void UnloadContent()
+    {
+        _beepInstance?.Stop();
+        _beepInstance?.Dispose();
+        _pixelTexture?.Dispose();
+        _spriteBatch?.Dispose();
+
+        base.UnloadContent();
     }
 
     private void LoadStartupRom()
@@ -246,5 +273,47 @@ public class Game1 : Game
         }
 
         Console.WriteLine($"[{_runTime.Elapsed.TotalSeconds,7:0.000}s] {message}");
+    }
+
+    private void UpdateBeep()
+    {
+        if (_beepInstance is null)
+        {
+            return;
+        }
+
+        if (_cpu.State.SoundTimer > 0)
+        {
+            if (_beepInstance.State != SoundState.Playing)
+            {
+                _beepInstance.Play();
+            }
+        }
+        else if (_beepInstance.State == SoundState.Playing)
+        {
+            _beepInstance.Stop();
+        }
+    }
+
+    private static SoundEffectInstance CreateBeepInstance()
+    {
+        const int sampleRate = 44100;
+        const int toneHz = 440;
+        const int durationMilliseconds = 250;
+        var sampleCount = sampleRate * durationMilliseconds / 1000;
+        var pcm = new byte[sampleCount * sizeof(short)];
+
+        for (var i = 0; i < sampleCount; i++)
+        {
+            var phase = (2.0 * Math.PI * toneHz * i) / sampleRate;
+            var sample = (short)(Math.Sin(phase) * short.MaxValue * 0.20);
+            pcm[i * 2] = (byte)(sample & 0xFF);
+            pcm[(i * 2) + 1] = (byte)((sample >> 8) & 0xFF);
+        }
+
+        var effect = new SoundEffect(pcm, sampleRate, AudioChannels.Mono);
+        var instance = effect.CreateInstance();
+        instance.IsLooped = true;
+        return instance;
     }
 }

@@ -12,6 +12,7 @@ The emulator defaults to `1800 Hz` CPU pacing with timers fixed at `60 Hz`. CPU 
 ## Status
 - Core VM state, framebuffer, timers, stack, keypad state
 - MonoGame frontend, headless runner, console debugger, scripted input harness
+- MonoGame frontend now emits a basic looping tone while `SoundTimer > 0`
 - Implemented opcode groups:
   - `00E0`, `00EE`
   - `1NNN`, `2NNN`

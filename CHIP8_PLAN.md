@@ -62,11 +62,13 @@ Deliverable: app launches, shows CHIP-8 output, and accepts keyboard input.
 - [x] Run emulation loop: `N` cycles/frame + `60 Hz` timer tick.
 - [x] Add basic launcher/CLI UX for ROM selection and listing.
 - [x] Add configurable CPU pacing and tune a reasonable default/working range for interactive ROMs.
+- [x] Add basic sound output and visual sound indicator for `SoundTimer`.
 - [ ] Add minimal app-level smoke coverage if practical.
 
 Runtime notes:
 - Current default CPU pacing is `1800 Hz`, with `2400 Hz` working better for the `keypad` ROM during manual testing.
 - CHIP-8 timer behavior remains fixed at `60 Hz`; CPU instruction rate is treated as implementation-configurable.
+- Keyboard responsiveness appears consistent with other emulators on keypad test ROMs; no further frontend input tuning is required for MVP.
 
 ## Milestone 4: Playable Opcode Expansion
 
@@ -84,7 +86,7 @@ Opcode expansion (TDD):
 
 Validation:
 - [x] Verify test ROMs can execute substantially further as opcode support expands.
-- [ ] Verify at least one interactive ROM loop works with input and timers.
+- [x] Verify at least one interactive ROM loop works with input and timers.
 - [x] Rerun `corax+` after `FX33` and identify the next blocker if any remain.
 
 ## Milestone 5: Regression Hardening
@@ -111,8 +113,15 @@ Regression guardrails:
 
 ## Current Focus
 
-- [ ] Verify `keypad`, `beep`, and `quirks` behavior interactively in the MonoGame frontend.
-- [ ] Decide whether to raise the default CPU pacing from `1800 Hz` to `2400 Hz` after more ROM testing.
+- [ ] Decide whether to add minimal app-level smoke coverage or explicitly defer it.
+- [ ] Decide whether opcode dispatch should be refactored to a table-driven structure now, or deferred until more instructions/quirks are added.
+- [ ] Keep `1800 Hz` as the default CPU pacing unless later ROM testing shows a stronger reason to change it.
+
+## Probably Deferred
+
+- App-level smoke coverage is optional and may not justify the maintenance cost yet.
+- Table-driven opcode dispatch is a code-organization improvement, not a current correctness blocker.
+- Further keyboard responsiveness tuning is not a priority for MVP now that behavior matches other emulators closely.
 
 ## Suggested Execution Order
 
