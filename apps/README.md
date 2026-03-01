@@ -2,6 +2,9 @@
 
 Place Octo source files here with the `.8o` extension.
 
+For the normal app workflow, use [`APP_DEV.md`](/Users/nizmow/Code/Net8/APP_DEV.md).
+For VM/input/opcode authoring notes, use [`CHIP8_APP_REFERENCE.md`](/Users/nizmow/Code/Net8/docs/CHIP8_APP_REFERENCE.md).
+
 Default workflow for normal app work is CLI-driven:
 
 ```bash
@@ -21,9 +24,7 @@ or:
 mise run app-build -- apps/hello.8o
 ```
 
-This uses the Octo assembler via `mise`:
-- `node` managed by `mise`
-- `npm:@chipcode/octo-assembler` managed by `mise`
+This uses the Octo assembler via `mise`.
 
 Included examples:
 - `hello.8o`: static "HI" splash test

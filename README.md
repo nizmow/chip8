@@ -12,6 +12,14 @@ The emulator defaults to `1800 Hz` CPU pacing with timers fixed at `60 Hz`. CPU 
 
 App development guide:
 - [`APP_DEV.md`](/Users/nizmow/Code/Net8/APP_DEV.md)
+- [`CHIP8_APP_REFERENCE.md`](/Users/nizmow/Code/Net8/docs/CHIP8_APP_REFERENCE.md)
+- Bundled Codex skill: `.codex/skills/chip8-app-dev/`
+
+## Agent Support
+- `APP_DEV.md` is the primary getting-started guide for humans and agents.
+- `docs/CHIP8_APP_REFERENCE.md` is the compact CHIP-8 authoring reference.
+- Codex users can also use the bundled skill in `.codex/skills/chip8-app-dev/`.
+- Claude, Gemini, and other agents should use the repo docs directly.
 
 ## Status
 - Core VM state, framebuffer, timers, stack, keypad state
@@ -129,6 +137,9 @@ mise run run -- --rom hello.ch8
 ```
 
 This uses Octo via `mise`-managed `node` and `npm:@chipcode/octo-assembler`.
+For app workflow and CHIP-8 authoring notes, use:
+- [`APP_DEV.md`](/Users/nizmow/Code/Net8/APP_DEV.md) for workflow
+- [`CHIP8_APP_REFERENCE.md`](/Users/nizmow/Code/Net8/docs/CHIP8_APP_REFERENCE.md) for VM/input/opcode reference
 
 Fetch the Timendus test ROMs automatically:
 ```bash

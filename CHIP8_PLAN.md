@@ -99,7 +99,7 @@ Regression guardrails:
 - [x] Add headless framebuffer dump to stdout.
 - [x] Add optional memory dump to stdout.
 - [x] Add `mise` tasks and concise project README.
-- [ ] Keep opcode implementation table-driven to reduce decode bugs.
+- [x] Keep opcode implementation table-driven to reduce decode bugs.
 - [ ] Ensure `dotnet test` remains green as a pre-merge quality gate.
 - [x] Replace single-slot `PendingKeyPress` with a small input queue if rapid taps can still be lost in live frontend input.
 
@@ -114,19 +114,19 @@ Regression guardrails:
 ## Current Focus
 
 - [ ] Decide whether to add minimal app-level smoke coverage or explicitly defer it.
-- [ ] Decide whether opcode dispatch should be refactored to a table-driven structure now, or deferred until more instructions/quirks are added.
 - [ ] Keep `1800 Hz` as the default CPU pacing unless later ROM testing shows a stronger reason to change it.
+- [ ] Decide whether authored CHIP-8 app tooling and docs should be folded into this plan or tracked separately.
 
-## Probably Deferred
+## Deferred / Optional
 
 - App-level smoke coverage is optional and may not justify the maintenance cost yet.
-- Table-driven opcode dispatch is a code-organization improvement, not a current correctness blocker.
 - Further keyboard responsiveness tuning is not a priority for MVP now that behavior matches other emulators closely.
+- Agent/app-authoring workflow is now documented in `APP_DEV.md` and `docs/CHIP8_APP_REFERENCE.md`; it can stay outside the emulator milestone plan unless it starts driving emulator changes again.
 
 ## Suggested Execution Order
 
 1. [x] Milestone 1
 2. [x] Milestone 2
 3. [ ] Milestone 3
-4. [ ] Milestone 4
+4. [x] Milestone 4
 5. [ ] Milestone 5

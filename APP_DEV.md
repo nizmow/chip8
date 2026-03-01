@@ -2,6 +2,8 @@
 
 This guide is for humans or agents building CHIP-8 apps in this repo.
 
+For CHIP-8 VM details, input semantics, and supported opcode notes, use [`docs/CHIP8_APP_REFERENCE.md`](/Users/nizmow/Code/Net8/docs/CHIP8_APP_REFERENCE.md).
+
 ## What To Use
 
 - Write app source in `apps/*.8o`
