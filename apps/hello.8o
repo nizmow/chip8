@@ -1,0 +1,29 @@
+: main
+  clear
+
+  v0 := 20
+  v1 := 12
+  i := sprite_h
+  sprite v0 v1 5
+
+  v0 := 28
+  v1 := 12
+  i := sprite_i
+  sprite v0 v1 5
+
+: forever
+  jump forever
+
+: sprite_h
+  0x90
+  0x90
+  0xF0
+  0x90
+  0x90
+
+: sprite_i
+  0xF0
+  0x20
+  0x20
+  0x20
+  0xF0

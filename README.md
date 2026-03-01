@@ -8,6 +8,7 @@ The emulator defaults to `1800 Hz` CPU pacing with timers fixed at `60 Hz`. CPU 
 - `Chip8.Core`: emulator state and opcode execution
 - `Chip8.Core.Tests`: unit tests for opcode and VM behavior
 - `Chip8.MonoGame`: desktop frontend, rendering, keyboard input, ROM launching
+- `apps`: Octo source files for locally authored CHIP-8 ROMs
 
 ## Status
 - Core VM state, framebuffer, timers, stack, keypad state
@@ -69,6 +70,8 @@ Headless frame-based run with scripted input:
 mise run run -- --rom 6-keypad.ch8 --headless --frames 120 --script scripts/keypad-tap-5.json --dump-framebuffer
 ```
 
+The integration suite also builds and verifies a locally authored app (`movable_sprite.8o`) via scripted input.
+
 Console debugger:
 ```bash
 mise run run -- --rom 6-keypad.ch8 --debugger
@@ -104,6 +107,13 @@ mise run integ
 ## ROMs
 Drop `.ch8`, `.rom`, or `.bin` files into `./roms`.
 
+Author new CHIP-8 apps in Octo source under `./apps`, then assemble them into `./roms`:
+```bash
+mise run app-build -- hello
+```
+
+This uses Octo via `mise`-managed `node` and `npm:@chipcode/octo-assembler`.
+
 Fetch the Timendus test ROMs automatically:
 ```bash
 mise run fetch-roms
@@ -112,6 +122,7 @@ mise run fetch-roms
 ## Common Tasks
 ```bash
 mise run build
+mise run app-build -- hello
 mise run fetch-roms
 mise run integ
 mise run test

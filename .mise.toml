@@ -1,5 +1,7 @@
 [tools]
 dotnet = "10.0.103"
+node = "22"
+"npm:@chipcode/octo-assembler" = "0.2.2"
 
 [tasks.build]
 description = "Build the full solution"
@@ -24,3 +26,7 @@ run = "bash scripts/fetch-roms.sh"
 [tasks.integ]
 description = "Run headless integration checks against the ROM set"
 run = "bash scripts/run-integration.sh"
+
+[tasks.app-build]
+description = "Assemble a CHIP-8 app source file into ./roms"
+run = "bash scripts/build-app.sh {{arg(name='source')}}"

@@ -1,0 +1,50 @@
+# Minimal interactive CHIP-8 app template for this repo.
+# Controls use this emulator's default keyboard mapping:
+#   Q = up    (CHIP-8 key 4)
+#   A = left  (CHIP-8 key 7)
+#   S = down  (CHIP-8 key 8)
+#   D = right (CHIP-8 key 9)
+
+:const KEY_UP    0x4
+:const KEY_LEFT  0x7
+:const KEY_DOWN  0x8
+:const KEY_RIGHT 0x9
+
+:alias px v1
+:alias py v2
+
+: main
+  px := 28
+  py := 12
+  i := player
+  sprite px py 8
+
+  loop
+    # Erase the sprite, update position from keypad state, then redraw it.
+    sprite px py 8
+
+    v0 := KEY_UP    if v0 key then py += -1
+    v0 := KEY_DOWN  if v0 key then py +=  1
+    v0 := KEY_LEFT  if v0 key then px += -1
+    v0 := KEY_RIGHT if v0 key then px +=  1
+
+    sprite px py 8
+
+    # Use the delay timer to produce a stable, simple movement cadence.
+    loop
+      vf := delay
+      if vf != 0 then
+    again
+    vf := 2
+    delay := vf
+  again
+
+: player
+  0x70
+  0xF8
+  0xA8
+  0xF8
+  0x20
+  0x20
+  0x50
+  0x88
