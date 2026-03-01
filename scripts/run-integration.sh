@@ -111,10 +111,6 @@ assert_framebuffer_with_script() {
 assert_framebuffer "1-chip8-logo.ch8" 80 "fixtures/1-chip8-logo.framebuffer.txt"
 assert_framebuffer "2-ibm-logo.ch8" 80 "fixtures/2-ibm-logo.framebuffer.txt"
 assert_framebuffer_with_script "6-keypad.ch8" 120 "scripts/keypad-tap-5.json" "fixtures/6-keypad.tap-5.framebuffer.txt"
-build_app "movable_sprite"
-assert_framebuffer_with_script "movable_sprite.ch8" 30 "scripts/movable-sprite-right.json" "fixtures/movable_sprite.right.framebuffer.txt"
-build_app "menu_wait_key"
-assert_framebuffer_with_script "menu_wait_key.ch8" 20 "scripts/menu-wait-key-1.json" "fixtures/menu_wait_key.1.framebuffer.txt"
 assert_state "3-corax+.ch8" 1200 "fixtures/3-corax+.state.txt"
 assert_state "4-flags.ch8" 800 "fixtures/4-flags.state.txt"
 assert_runs "5-quirks.ch8" 500

@@ -1,0 +1,28 @@
+{
+  "apps": [
+    {
+      "name": "movable_sprite",
+      "source": "movable_sprite",
+      "scenarios": [
+        {
+          "name": "move-right",
+          "frames": 30,
+          "script": "scripts/movable-sprite-right.json",
+          "framebuffer": "fixtures/movable_sprite.right.framebuffer.txt"
+        }
+      ]
+    },
+    {
+      "name": "menu_wait_key",
+      "source": "menu_wait_key",
+      "scenarios": [
+        {
+          "name": "choose-one",
+          "frames": 20,
+          "script": "scripts/menu-wait-key-1.json",
+          "framebuffer": "fixtures/menu_wait_key.1.framebuffer.txt"
+        }
+      ]
+    }
+  ]
+}

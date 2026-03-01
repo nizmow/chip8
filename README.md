@@ -10,6 +10,9 @@ The emulator defaults to `1800 Hz` CPU pacing with timers fixed at `60 Hz`. CPU 
 - `Chip8.MonoGame`: desktop frontend, rendering, keyboard input, ROM launching
 - `apps`: Octo source files for locally authored CHIP-8 ROMs
 
+App development guide:
+- [`APP_DEV.md`](/Users/nizmow/Code/Net8/APP_DEV.md)
+
 ## Status
 - Core VM state, framebuffer, timers, stack, keypad state
 - MonoGame frontend, headless runner, console debugger, scripted input harness
@@ -104,12 +107,25 @@ Integration suite:
 mise run integ
 ```
 
+Authored app checks:
+```bash
+mise run app-check
+```
+
+That task is manifest-driven via `apps/apps.json` and implemented in Deno for easier maintenance and agent edits.
+It is intended for shared example/regression apps, not every temporary local app.
+
 ## ROMs
 Drop `.ch8`, `.rom`, or `.bin` files into `./roms`.
 
 Author new CHIP-8 apps in Octo source under `./apps`, then assemble them into `./roms`:
 ```bash
 mise run app-build -- hello
+```
+
+For ad hoc app work, run directly from the CLI after building:
+```bash
+mise run run -- --rom hello.ch8
 ```
 
 This uses Octo via `mise`-managed `node` and `npm:@chipcode/octo-assembler`.
@@ -123,6 +139,7 @@ mise run fetch-roms
 ```bash
 mise run build
 mise run app-build -- hello
+mise run app-check
 mise run fetch-roms
 mise run integ
 mise run test

@@ -2,6 +2,13 @@
 
 Place Octo source files here with the `.8o` extension.
 
+Default workflow for normal app work is CLI-driven:
+
+```bash
+mise run app-build -- my_app
+mise run run -- --rom my_app.ch8
+```
+
 Build an app into `./roms` with:
 
 ```bash
@@ -22,3 +29,8 @@ Included examples:
 - `hello.8o`: static "HI" splash test
 - `movable_sprite.8o`: simple interactive template using keypad input and a delay-timed main loop
 - `menu_wait_key.8o`: minimal `FX0A` / wait-for-key menu example
+
+`apps/apps.json` is only for shared example/regression apps that should be checked automatically.
+You do not need to add every local experiment or throwaway app to that manifest.
+
+`mise run app-check` reads that manifest, builds each listed app, runs its scripted scenarios, and checks the expected framebuffer fixtures.
