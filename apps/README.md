@@ -21,3 +21,4 @@ This uses the Octo assembler via `mise`:
 Included examples:
 - `hello.8o`: static "HI" splash test
 - `movable_sprite.8o`: simple interactive template using keypad input and a delay-timed main loop
+- `menu_wait_key.8o`: minimal `FX0A` / wait-for-key menu example

@@ -1,0 +1,71 @@
+# Minimal FX0A / wait-for-key template.
+# Press keyboard 1 or 2 in this emulator to choose an option.
+
+:const KEY_ONE 0x1
+:const KEY_TWO 0x2
+
+: main
+  clear
+
+  # Draw two simple menu choices.
+  v1 := 20
+  v2 := 12
+  i := digit_one
+  sprite v1 v2 5
+
+  v1 := 36
+  v2 := 12
+  i := digit_two
+  sprite v1 v2 5
+
+  # Block until a key is pressed.
+  v0 := key
+
+  clear
+  if v0 == KEY_ONE then jump show_one
+  if v0 == KEY_TWO then jump show_two
+  jump show_unknown
+
+: show_one
+  v1 := 28
+  v2 := 12
+  i := digit_one
+  sprite v1 v2 5
+  jump forever
+
+: show_two
+  v1 := 28
+  v2 := 12
+  i := digit_two
+  sprite v1 v2 5
+  jump forever
+
+: show_unknown
+  v1 := 28
+  v2 := 12
+  i := digit_unknown
+  sprite v1 v2 5
+
+: forever
+  jump forever
+
+: digit_one
+  0x20
+  0x60
+  0x20
+  0x20
+  0x70
+
+: digit_two
+  0xF0
+  0x10
+  0xF0
+  0x80
+  0xF0
+
+: digit_unknown
+  0xF0
+  0x10
+  0x60
+  0x00
+  0x40
